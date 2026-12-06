@@ -314,7 +314,7 @@
       <span class="cap">灰：句中无此字</span>
     </div>
     <p style="margin-top:6px">题目 80% 出自初中课本（七上—九下），20% 出自课外名句。字可点选，也可用输入法直接打字。每次打开随机一题，最近玩过的 24 句不会重复；想玩当天固定的题目，在网址后加 #daily。</p>
-    <p style="margin-top:2px">同类游戏：<a class="poem-link" href="chengyu.html">严老师的成语猜猜看 ↗</a></p>
+    <p style="margin-top:2px">延伸阅读：<a class="poem-link" href="chengyu.html">严老师的成语猜猜看 ↗</a> · <a class="poem-link" href="ace6.html">逆转6知识要点 ↗</a></p>
     <button class="btn primary" id="help-close" style="width:100%;margin-top:6px">开始</button>
   </div>
 </div>
@@ -531,7 +531,6 @@ function renderMeta() {
   if (!state.done) html += `<span class="tag">剩 ${left} 次</span>`;
   else html += `<span class="tag hot">${state.win ? "已猜中" : "已揭晓"}</span>`;
   html += `<a class="tag" href="gaokao.html" title="高中版 · 高考必背 60 篇">高中版 →</a>`;
-  html += `<a class="tag" href="ace6.html" title="逆转裁判6 知识要点">逆转6知识要点 →</a>`;
   $("meta").innerHTML = html;
 }
 

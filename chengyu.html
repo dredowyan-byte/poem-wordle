@@ -336,6 +336,7 @@
       <li>「提示」两级：先给释义，再给拼音首字母；做不出来可以「换题」。</li>
     </ul>
     <p style="margin-top:4px">字可点选，也可用输入法打字。每次打开随机一题；想玩当天固定的题目，在网址后加 #daily。</p>
+    <p style="margin-top:2px">延伸阅读：<a class="poem-link" href="ace6.html">逆转6知识要点 ↗</a></p>
     <button class="btn primary sticky" id="help-close" style="width:100%">开始</button>
   </div>
 </div>
@@ -574,7 +575,6 @@ function renderMeta() {
     ? `<span class="tag hot">${state.win ? "已猜中" : "已揭晓"}</span>`
     : `<span class="tag">剩 ${left} 次</span>`;
   html += `<a class="tag" href="index.html" title="严老师诗词名句猜猜看">诗词版 →</a>`;
-  html += `<a class="tag" href="ace6.html" title="逆转裁判6 知识要点">逆转6知识要点 →</a>`;
   $("meta").innerHTML = html;
   $("seg").addEventListener("click", e => {
     const b = e.target.closest("button[data-diff]");
