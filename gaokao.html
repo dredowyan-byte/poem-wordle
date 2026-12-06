@@ -540,6 +540,7 @@ function renderMeta() {
   if (!state.done) html += `<span class="tag">剩 ${left} 次</span>`;
   else html += `<span class="tag hot">${state.win ? "已猜中" : "已揭晓"}</span>`;
   html += `<a class="tag" href="index.html" title="初中版 · 中考必背">初中版 →</a>`;
+  html += `<a class="tag" href="ace6.html" title="逆转裁判6 流程攻略">逆转6攻略 →</a>`;
   $("meta").innerHTML = html;
 }
 

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>逆转裁判6 · 流程攻略</title>
+<style>
+  :root{
+    --bg:#12100f; --panel:#1a1715; --panel2:#221d1a;
+    --ink:#ece4d8; --muted:#a89d92; --line:#453c34;
+    --accent:#c4472f; --accent2:#96651a;
+    --ok:#2f6f4f; --shadow:0 18px 50px rgba(0,0,0,.5);
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+    --ui:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  html[data-theme="light"]{
+    --bg:#f6f1e7; --panel:#fffdf8; --panel2:#efe7d8;
+    --ink:#241f1a; --muted:#6f6459; --line:#c8b9a1;
+    --accent:#b03a22; --accent2:#8a6415;
+    --ok:#3d8a63; --shadow:0 16px 42px rgba(90,70,40,.16);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ui);line-height:1.7;
+       background-image:radial-gradient(120% 60% at 50% -10%,rgba(196,71,47,.10),transparent 70%)}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .seal{width:38px;height:38px;border-radius:6px;background:var(--accent);color:#fff;font-family:var(--serif);
+        font-size:22px;display:grid;place-items:center;flex:none;transform:rotate(-3deg);
+        box-shadow:0 3px 14px rgba(196,71,47,.35)}
+  h1{font-family:var(--serif);font-size:clamp(20px,4.6vw,30px);margin:0;letter-spacing:.04em;line-height:1.25}
+  .sub{font-size:11px;color:var(--muted);letter-spacing:.1em}
+  .spacer{flex:1}
+  .icon{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--muted);
+        font-size:15px;cursor:pointer;display:grid;place-items:center;flex:none;transition:.18s}
+  .icon:hover{color:var(--ink);border-color:var(--muted)}
+  .friends{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}
+  .friends a{text-decoration:none;font-size:12px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;
+             color:var(--muted);transition:.15s;white-space:nowrap}
+  .friends a:hover{color:var(--ink);border-color:var(--muted)}
+  .friends a.on{color:#fff;background:var(--accent);border-color:var(--accent);font-weight:600}
+  .lead{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+  .lead h2{font-family:var(--serif);font-size:17px;margin:0 0 8px}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+  .fact{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12px;color:var(--muted)}
+  .fact b{display:block;color:var(--ink);font-size:14px;font-weight:600;margin-top:2px}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+  #q{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);border-radius:9px;color:var(--ink);
+     padding:9px 12px;font-size:14px;font-family:var(--ui)}
+  #q::placeholder{color:var(--muted)}
+  .hint{font-size:12px;color:var(--muted)}
+  .layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;align-items:start}
+  nav.toc{position:sticky;top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+  nav.toc b{font-size:11px;color:var(--muted);letter-spacing:.14em;display:block;margin:2px 0 8px}
+  nav.toc a{display:block;color:var(--muted);text-decoration:none;font-size:13px;padding:5px 7px;border-radius:7px}
+  nav.toc a:hover{background:var(--panel2);color:var(--ink)}
+  section.case{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px;scroll-margin-top:14px}
+  .case h2{font-family:var(--serif);font-size:20px;margin:0 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .num{font-family:var(--ui);font-size:11px;letter-spacing:.12em;color:#fff;background:var(--accent);
+       padding:3px 9px;border-radius:999px;white-space:nowrap}
+  .case .src{font-size:11px;color:var(--muted);margin:0 0 12px}
+  h3{font-size:14px;color:var(--accent);border-left:3px solid var(--accent);padding-left:8px;margin:18px 0 8px;letter-spacing:.03em}
+  ol.steps{margin:0;padding-left:22px}
+  ol.steps li{margin:5px 0;padding-left:2px;font-size:14px}
+  ol.steps li::marker{color:var(--muted);font-size:12px}
+  .step b{color:var(--ink);font-weight:600}
+  .step em{font-style:normal;color:var(--accent2);border-bottom:1px dashed var(--accent2)}
+  .step .key{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:0 5px;font-size:12px}
+  details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+  summary{cursor:pointer;font-family:var(--serif);font-size:17px;color:var(--ink)}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px}
+  td:first-child{color:var(--accent);white-space:nowrap}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  footer{border-top:1px solid var(--line);margin-top:24px;padding-top:14px;font-size:12px;color:var(--muted)}
+  #top{position:fixed;right:16px;bottom:16px;width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;
+       border:0;font-size:18px;cursor:pointer;box-shadow:var(--shadow);display:none}
+  @media(max-width:760px){.layout{grid-template-columns:1fr}nav.toc{position:static;display:flex;flex-wrap:wrap;gap:4px}
+    nav.toc b{width:100%}nav.toc a{background:var(--panel2)}section.case{padding:14px}}
+  @media print{body{background:#fff;color:#000}.friends,nav.toc,.tools,#top,.icon{display:none}
+    .layout{display:block}section.case,details{break-inside:avoid;border-color:#ccc;background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="seal">逆</div>
+    <div><h1>逆转裁判6 · 流程攻略</h1><div class="sub">逆转系列终极档案 / 王泥喜精选集</div></div>
+    <div class="spacer"></div>
+    <button class="icon" id="btn-theme" title="切换明暗">◐</button>
+  </header>
+
+  <div class="friends" aria-label="友情链接">
+    <a href="index.html">诗词名句 · 初中</a>
+    <a href="gaokao.html">诗词名句 · 高考</a>
+    <a href="chengyu.html">严老师猜成语</a>
+    <a href="ace6.html" class="on" aria-current="page">逆转6攻略</a>
+  </div>
+
+  <div class="lead">
+    <h2>作品速览</h2>
+    <div>2016 年 9 月 8 日发售，3DS 平台，Capcom。故事舞台为苍苑王国，主角为王泥喜法介；御魂启示、灵媒与“始祖的宝玉”贯穿全篇。</div>
+    <div class="facts">
+      <div class="fact">本章流程<b>CASE 1 – 5 + 特别篇</b></div>
+      <div class="fact">攻略来源<b>《逆转系列终极档案》</b></div>
+      <div class="fact">PDF 页码<b>175–182（流程）/ 183–185（奖杯）</b></div>
+      <div class="fact">阅读方式<b>按章节顺序推进</b></div>
+    </div>
+    <div class="note">提示：下文的“出示 / 选择 / 指出 / 追问”为关键操作，可直接按对应按钮；证物名用浅色标出。攻略根据扫描版 OCR 整理，个别错字已按上下文修正。</div>
+  </div>
+
+  <div class="tools">
+    <input id="q" type="search" placeholder="搜索步骤、证物或关键词（如：始祖的宝玉 / 出示）" aria-label="搜索攻略">
+    <span class="hint" id="count">共 6 章</span>
+  </div>
+
+  <div class="layout">
+    <nav class="toc" aria-label="章节目录">
+      <b>目 录</b>
+      <a href="#case1">CASE1 逆转的异国人</a>
+      <a href="#case2">CASE2 逆转的魔法秀</a>
+      <a href="#case3">CASE3 大逆转的仪式</a>
+      <a href="#case4">CASE4 逆转表演厅</a>
+      <a href="#case5">CASE5 逆转的大革命</a>
+      <a href="#special">特别篇 跨越时空的逆转</a>
+      <a href="#trophy">成就 / 奖杯</a>
+      <a href="#story">作品回顾与设定</a>
+    </nav>
+
+    <main>
+      <section class="case" id="case1">
+        <h2><span class="num">CASE 1</span>逆转的异国人</h2>
+        <p class="src">源：PDF 第 175 页</p>
+        <h3>法庭第一天 · 被告人的自辨</h3>
+        <ol class="steps">
+          <li class="step">“我也从来没看过那个画有绿色苍苑蝶的箱子”→ <b>出示</b><em>秘宝之箱</em>。</li>
+          <li class="step">御魂启示：“没想到在上午的祈祷舞结束后”→ <b>3 → 听觉</b>“仪式之歌”；“痛楚”→ <b>5 → 触觉</b>；“你也看到了”→ <b>5 → 听觉</b>“仪式之歌”。</li>
+          <li class="step">“有声音从喇叭传来……”→ <b>出示</b><em>被害人腰间的手枪</em>。</li>
+          <li class="step">“被告人高举双手的原因是？”→ 选择<em>被害人身后</em>。</li>
+          <li class="step">“对被害人的袭击可能是从哪里来的呢？”→ <b>询问韦道加</b>，选择“追问”→ 加入证言。</li>
+          <li class="step">“那只可能是沃斯……”→ <b>出示</b><em>通知</em>。</li>
+          <li class="step">“我当时有看见……沃斯就在窗户对面……”→ <b>仓库前 → 指控</b>；证人当时所在的地方是？</li>
+          <li class="step">再次<b>询问韦道加</b>→ 选择“追问”→ 全部证言。</li>
+          <li class="step">“骗子律师”→ 选择“追问”→ 指出开法不对。</li>
+          <li class="step">“一定是沃斯撬开了锁头”→ “追问”→ 是钥匙。</li>
+          <li class="step">“才没什么真正的开锁方法”→ 选择“出示”。</li>
+          <li class="step">“不用元灵钥匙撬锁何等粗暴”→ <b>出示</b><em>勾玉钥匙</em>。</li>
+          <li class="step">“能证明元灵钥匙和始祖的宝玉有重大关联的证物是什么？”→ <b>出示</b><em>仪式之歌</em>。</li>
+          <li class="step">“这把钥匙的正确使用方式”→ 选择<em>要上下反转</em>。</li>
+          <li class="step">“真正应该使用元灵钥匙的地方是？”→ 选择<em>箱子正后方的蝴蝶图案处</em>。</li>
+        </ol>
+      </section>
+
+      <section class="case" id="case2">
+        <h2><span class="num">CASE 2</span>逆转的魔法秀</h2>
+        <p class="src">源：PDF 第 176 页</p>
+        <h3>调查第一天</h3>
+        <ol class="steps">
+          <li class="step">与成步堂美贯完成全部对话，移动到新场景<em>幻象剧场舞台</em>。</li>
+          <li class="step">移动到<em>成步堂万事通事务所</em>。</li>
+          <li class="step">移动到<em>拘留所</em>，与成步堂美贯完成全部对话。</li>
+          <li class="step">识破 → 移到双眼 → “不要紧的！”→ 识破！→ <b>出示</b><em>律师徽章</em>。</li>
+          <li class="step">移动到<em>幻象剧场</em>，与宝月茜完成全部对话。</li>
+          <li class="step">移动到<em>幻象剧场演员休息室</em>，开始调查：①右边的蓝色手提包；②右边的蓝色笔记本（获得<em>表演的台本</em>）；③左边写有“面”的手提箱（获得<em>美贯的笔记本</em>）；④鸟笼下的海报（获得<em>13年前的海报</em>）。</li>
+          <li class="step"><b>出示</b><em>美贯的笔记本</em>，解锁成就／奖杯“搞砸了啊”。</li>
+          <li class="step">移动到<em>幻象剧场舞台</em>：①右侧的摄像机；②舞台上的巨龙；③上方的舞台幕布。</li>
+          <li class="step">往右推摇杆到舞台右后方：①右下的长剑；对话中选择“在布景掉下来之后”。</li>
+          <li class="step">往左推摇杆到舞台左后方：①尸体的白线；②棺材的底部；③棺材的背部。</li>
+          <li class="step">指纹调查：第一次选<em>怪奇先生</em>；第二次按 LB/L1 切到选择模式，选拇指；第三次选“面”字左上方→ 指纹持有者：<em>美美</em>。</li>
+          <li class="step">舞台正面调查：①正面；②棺材顶部的污迹附近。</li>
+          <li class="step">第二次调查舞台：①舞台后方；②小棺材；③绞车；④写着地下室的告示牌；③红色水桶；③梯子来到天花板；②左边的帽子先生人偶；③中间的绿色保护垫；③大滑轮；①小滑轮。</li>
+          <li class="step">调查舞台上的人，与途片豪土完成全部对话→ 选择“识破”。</li>
+          <li class="step">移动到<em>幻象剧场演员休息室</em>，与美美对话并选择“逃脱魔术中”；识破 → 移到帽子 → “表演天衣无缝”→ 识破！对话选“发生了失误”，再完成全部对话。</li>
+          <li class="step">移动到新场景<em>再来一条电视台摄影棚</em>：①轮盘前的工作人员；②右边的小屏幕。</li>
+          <li class="step">移动到<em>成步堂万事通事务所</em>，完成全部对话。</li>
+        </ol>
+        <h3>法庭第一天</h3>
+        <ol class="steps">
+          <li class="step">“被告人的动机”→ 选择“追问”；“于是被告人在怪奇先生公开……”→ <b>出示</b><em>棺材的指纹采集结果</em>。</li>
+          <li class="step">“被告人应该在表演中”→ 主张这是凶杀案；答案是“尸体从棺材里出现的原因是什么？”→ 在地下通道被杀害。</li>
+          <li class="step">“关于地下通道”→ 选择“追问”→ 全部证言 → 心理疏导：“为此我深刻反省。”→ 绿色；“美贯出错的事”→ <b>出示</b><em>美贯的证词</em>。</li>
+          <li class="step">“请问你要怎么说明证人同时待在两个地方？”→ <b>出示</b><em>棺材的指纹采集结果</em>。</li>
+          <li class="step">“在地下通道发生的事”→ <b>出示</b><em>消防水桶</em>；“那是很危险的魔术”→ 因为魔术秀会无法继续表演。</li>
+          <li class="step"><b>出示</b><em>立式剑架</em>；换剑魔术：“转一圈后就会被换成另一把剑！”</li>
+          <li class="step">魔术秀的视频对比：在 2 号视频后半、人偶变成烟雾消失后出现扑克飞出的画面；将 2 号视频定格，对准扑克牌选择“出示”。</li>
+          <li class="step">“至于换剑镜头被剪掉”→ <b>出示</b><em>垫板</em>；“有证据能证明这件事”→ <b>出示</b><em>美贯的字条</em>。</li>
+          <li class="step">“途片也是魔术师”→ <b>出示</b><em>13年前的海报</em>；“这件证物可以证明是谁和被告人有仇！”→ <b>出示</b><em>途片豪土</em>。</li>
+          <li class="step">“真正的怪奇先生就是这个人！”→ 指出左上角角色右手上的伤口。</li>
+          <li class="step">“完美的不在场证明”→ 选择“追问”→ 全部证言；指出烟雾刚出现时美美右侧一闪而过的黑影。</li>
+          <li class="step">“与表演时出现”→ <b>出示</b><em>现场照片</em>；视频中的影子到底是什么？</li>
+        </ol>
+      </section>
+
+      <section class="case" id="case3">
+        <h2><span class="num">CASE 3</span>大逆转的仪式</h2>
+        <p class="src">源：PDF 第 177–178 页</p>
+        <h3>调查第一天</h3>
+        <ol class="steps">
+          <li class="step">移动到<em>祈祷广场</em>，与绫里真宵完成全部对话。</li>
+          <li class="step">剧情过后与宝月茜完成全部对话，移动到新场景<em>圣地</em>。</li>
+          <li class="step">调查场景中央的少女并完成对话：①巨大的壁画；②壁画两边的石碑；③中间的案发现场，之后调查鸟铜像、白线、白线旁的衣服、案发现场左侧地上的字条；④向右推摇杆，调查雪地里的石块。</li>
+          <li class="step">③调查左侧破掉的灯笼和空地；③调查右侧鸟铜像的眼睛；向左推摇杆调查帘幕上的祈祷之旗；③调查帘幕。</li>
+          <li class="step">与灵华完成全部对话；移动到<em>祈祷广场</em>，与？？？对话。</li>
+          <li class="step">移动到<em>拘留所</em>，与绫里真宵完成全部对话；移动到<em>市区</em>，与沃斯完成全部对话。</li>
+          <li class="step">移动到<em>祭司的家</em>：①中央的女子；②桌子上的通缉令；③桌子旁的挎包；④右侧的电视；③电视旁的雕像；③电视上的山岳海报；①左侧的垃圾桶。</li>
+          <li class="step">与常法对话，触发心灵伽锁：①“有‘动机’的真凶是……”→ 鸟姬大人；②“为什么杀死祭司”→ <b>出示</b><em>鸟姬的警告信</em>；③“收到了这封警告信！”→ <b>出示</b><em>信封</em>；有关的部分→ 指出信纸上的三个小孔；<b>出示</b><em>战鸟之箭</em>。</li>
+          <li class="step">与常法、英果、绫里真宵分别完成全部对话，移动到<em>四妙寺前</em>。</li>
+        </ol>
+        <h3>法庭第一天（前段）</h3>
+        <ol class="steps">
+          <li class="step">“身上沾染了线香”→ <b>5 → 听觉</b>“脚步声”；“脚步声的音量没有变化”；“试图反击的受害人”→ <b>5 → 听觉</b>“水声”。</li>
+          <li class="step">“真宵站在哪里？”→ 指出泉水内；“试图反击的受害人”→ <b>4 → 视觉</b>“画面右方的灯笼”（后有 <b>2 → 视觉</b>）。</li>
+          <li class="step">“我没有去圣地”→ 选择“追问”；“人不知不觉地前往圣地的方法”→ 从天上飞下去；“我不可能单凭……”→ <b>出示</b><em>5月9日的早报</em>，指出山顶上的监狱。</li>
+          <li class="step">“证人是从哪里前往圣地的？”→ <b>出示</b><em>越狱犯的通缉令</em>；证人的真实身份→ 与达兹先生纸片类似的→ <b>出示</b><em>染血的信</em>。</li>
+          <li class="step">“辛途是假名”→ 加入证言 → 从以上事实可以推断出→ <b>出示</b><em>辛途的现场照片</em>；被害人是非法移民。</li>
+          <li class="step">“是苍苑人的证据是？”→ 指出脖子后的桃子刺青。</li>
+          <li class="step">御魂启示：“那是仪式当天”→ <b>2 → 嗅觉</b>“津吉尔的气味”；<b>出示</b><em>常法的证词</em>；<b>任意 → 视觉</b>“画面中的绿色地毯”；“那是仪式前一天”→ <b>出示</b><em>5月9日的早报</em>。</li>
+          <li class="step">“被害人遇害的地点”→ <b>出示</b><em>隐匿处的照片</em>；“被害人最后看到的东西是？”→ 指出右侧的石板。</li>
+          <li class="step"><b>出示</b><em>圣地的照片</em>；“延迟推定死亡事件的方法”→ “我要推翻这项证据！”→《将军鸟人》的主题曲。</li>
+          <li class="step">“另一件能播放《将军鸟人》主题曲的东西”→ 指出右侧的将军鸟人座钟；<b>3 → 触觉</b>“好重”。</li>
+          <li class="step">“石板倒了下来是因为”→ <b>出示</b><em>圣地的照片</em>；“真正的凶器！”→ 指出鸟铜像；为了伪装成连环杀人案→ <b>出示</b><em>孤旺投·森吕</em>。</li>
+          <li class="step">“贫僧有不在场证明”→ 选择“追问”；案发当天情况→ 全部证言。</li>
+          <li class="step">“我虽然待在庭院里”→ <b>出示</b><em>表演厅的平面图</em>，指出庭院左下方的门。</li>
+          <li class="step">“关于死前留言”→ <b>2 → 嗅觉</b>“津吉尔的气味”；<b>出示</b><em>旋风亭骥风的解剖报告</em>；死亡留言被人重新排列过了。</li>
+          <li class="step">“应该观察歌牌的哪个部分？”→ 荞麦面汁的污渍形状；按首字排列，最终排序为“仙味人知四面……”→ <b>出示</b><em>圣地的照片</em>。</li>
+          <li class="step">心理疏导：黄色“我一走进演员休息室……”→ 因为他事先知道师傅已死；红色“还是觉得有点不太对劲……”→ 美风踢到的东西→ 指出图上方的电视。</li>
+          <li class="step">“在散乱的桌子上……”→ 歌牌；选择“追问”→ 加入证言，其余全部证言；“当时有‘砰’的一声”→ <b>出示</b><em>隐匿处的照片</em>。</li>
+          <li class="step">“有可能杀害辛途先生的人就是”→ <b>出示</b><em>常法·森吕</em>；真宵是鸟姬的证据→ <b>出示</b><em>秘传书</em>，指出面部。</li>
+          <li class="step">“鸟姬大人就是这个人！”→ <b>出示</b><em>辛途·艾拜拜</em>；<b>出示</b><em>鸟姬的警告信</em>；<b>出示</b><em>《将军鸟人》钥匙圈</em>。</li>
+          <li class="step">“辛途先生最后听到的曲子……”→ 《将军超人》的主题曲；<b>出示</b><em>家族合照</em>→ 指出常法左手的手表。</li>
+          <li class="step">思考路线：真宵的证词→ 辛途的血被染红的原因是为了掩盖隐匿处的存在；为什么祭司没有立刻报警→ 为了在仪式途中伪装现场。</li>
+          <li class="step">“祭司死于别的凶器”→ <b>出示</b><em>战鸟的铜像</em>；<b>出示</b><em>杜鲁克的法律书籍</em>。</li>
+        </ol>
+        <h3>调查第二天</h3>
+        <ol class="steps">
+          <li class="step">移动到<em>祈祷广场</em>，与宝月茜完成全部对话：①尸体所在的位置；②地上的白花；③绿色的地毯；④铁门；③右侧唯一形状不同的旗子。</li>
+          <li class="step">移动到<em>祭司的家</em>，与常法对话：①右侧的照片→ <b>出示</b><em>家族合照</em>；完成后移动到<em>拘留所</em>与真宵对话。</li>
+          <li class="step">回到<em>祭司的家</em>：①桌子旁的挎包；与灵华完成对话；①左边的下水盖→ <b>出示</b><em>全新的旗帜</em>。</li>
+          <li class="step">开始调查：①沙发旁的书；②柜子上的白花；③桌子上的饭菜；④冰箱旁的照片板。</li>
+          <li class="step">与达兹对话触发心灵伽锁：“一点感觉都没有”→ 拉曼达之花；“这件证物表明”→ 全新的旗帜；“你身上仍有革命之火的证据”→ 杜鲁克的法律书籍；“这就是我的信念”→ 律师徽章。</li>
+          <li class="step">移动到<em>圣地</em>，向右推摇杆调查鸟铜像的眼睛，<b>出示</b><em>金色珠子</em>。</li>
+          <li class="step">移动到新场景<em>革命派的隐匿处</em>：①右边石板；②石板旁地板的血迹，然后调查右下角；③两块石板中间的地图，调查两次后解锁成就／奖杯“异国的食谱”。</li>
+        </ol>
+      </section>
+
+      <section class="case" id="case4">
+        <h2><span class="num">CASE 4</span>逆转表演厅</h2>
+        <p class="src">源：PDF 第 178–179 页</p>
+        <h3>法庭第一天 ②</h3>
+        <ol class="steps">
+          <li class="step">关于纪……选择“追问”→ 是；“我们一直都很当心……”→ 美风先生失去意识的原因就是它！</li>
+          <li class="step">指出桌上写有“骆驼”的瓶子。</li>
+          <li class="step">“我吃了点心馒头……”→ <b>出示</b><em>师傅的字条</em>。</li>
+          <li class="step">“和点心馒头包装纸一致的东西是？”→ 指出桌上写有“骆驼”的瓶子。</li>
+          <li class="step">再次<b>出示</b><em>师傅的字条</em>；证据就是师傅在制作乌冬面，共同指向一个答案。</li>
+        </ol>
+      </section>
+
+      <section class="case" id="case5">
+        <h2><span class="num">CASE 5</span>逆转的大革命</h2>
+        <p class="src">源：PDF 第 179–181 页</p>
+        <h3>调查第一天</h3>
+        <ol class="steps">
+          <li class="step">恢复操作后调查事务所的观叶植物查理（成就／奖杯“查理前辈”7/8）。</li>
+          <li class="step">与杜鲁克完成全部对话，移动到<em>仓院之村</em>；剧情结束后移动到<em>博士的研究室</em>。</li>
+          <li class="step">和宝月茜完成全部对话。右侧线索：①绿黄色雨衣；②雨衣旁的鞋柜；③白线的尸体处；④桌子上的电脑；③电脑旁的眼镜；③落地窗；①大书架；③天花板的黄色飞机（成就／奖杯“梯子和人字梯”6/7）。</li>
+          <li class="step">左侧线索：①地上的笔记本；②行李箱→ 指纹调查绿色标签→ 达兹·陶利；③墙上的“黄色”挂画；④右侧的石像；③桌上的咖啡机；③左下角的螺旋楼梯；①写着“供子”的罐子。</li>
+          <li class="step">移动到<em>仓院之村</em>，与青木完成全部对话→ 达兹·陶利；移动到<em>拘留所</em>与达兹对话；回到<em>博士的研究室</em>：①右侧的遥控直升机；②左侧的行李箱。</li>
+          <li class="step">与“中士”完成全部对话；按顺序玩到这里会解锁成就／奖杯“新人是很辛苦的”。</li>
+          <li class="step"><b>出示</b><em>父亲的照片</em>：①绿黄色雨衣；②鞋柜→ 调查鞋带部分→ 鞋里头的绿色痕迹；③电脑；④电脑旁的眼镜。</li>
+          <li class="step">移动到<em>仓院之村</em>，调查左侧树下的画架→ <b>出示</b><em>夕神的证词</em>；<b>出示</b><em>仙面寺的产权证</em>。</li>
+          <li class="step">调查（上）：②中央的石碑；③石碑后的岩壁；④塑料瓶旁的足迹；③地下湖。调查机关箱上的图案和顶端绿色按钮，根据<b>研究笔记</b>从上至下调整图案。</li>
+          <li class="step">与杜鲁克完成全部对话；调查：①中央的石碑；②浮木；③上方的石壁；④塑料瓶；③水底的机关箱；③右侧洞口（调查前五处后出现）。</li>
+          <li class="step">“只要看了这件证物”→ <b>出示</b><em>秘宝的转让证明</em>；与成步堂完成全部对话→ 和成步堂交手。</li>
+        </ol>
+        <h3>法庭第一天 ①</h3>
+        <ol class="steps">
+          <li class="step">“博士的真面目”→ 选择“追问”；“我们认为那件传家之宝”→ <b>出示</b><em>邮件数据</em>。</li>
+          <li class="step">“你的生日是？”→ 清木家伟大的历史→ <b>出示</b><em>研究笔记</em>；指出底部的花纹→ 没有。</li>
+          <li class="step">“秘宝并非是在日本制造的证据是？”→ 革命派的作案过程→ 选择“追问”→ 重要（两次）。</li>
+          <li class="step"><b>出示</b><em>研究室的现场照片</em>；“案发前后”→ <b>出示</b><em>中士的遥控直升机</em>。</li>
+          <li class="step">心理疏导：黄色“达兹离开房子之后……”→ 事前看过案发现场；火焰→ <b>出示</b><em>始祖的宝玉</em>。</li>
+          <li class="step">“燃烧的秘宝”→ <b>出示</b><em>研究笔记</em>，指出“灼身祈祷献虔诚”。</li>
+        </ol>
+        <h3>调查第二天 ① / ②</h3>
+        <ol class="steps">
+          <li class="step">“假设传说是真的……”→ 需要灵媒师→ <b>出示</b><em>嘉丽顿的证词</em>；<b>出示</b><em>佐奈树嘉丽顿</em>。</li>
+          <li class="step">移动到新地点<em>伽蓝王宫王室居住区</em>，和灵华完成全部对话；移动到<em>拘留所</em>和杜鲁克对话→ <b>出示</b><em>始祖的宝玉</em>。</li>
+          <li class="step">移动到<em>伽蓝王宫阿玛拉的灵庙</em>，和茜完成对话。正面视角：①正面的棺材（拉开幕帘调查钥匙孔）；②棺材右侧的香炉与宝石；③始祖的壁画。</li>
+          <li class="step">左侧视角：①棺材上的血；②棺材的幕帘；③左侧后面的石像→ 坏掉的石像、右上角的子弹、勾玉、石像下的闪光点；④右侧远处的椅子→ 绳子、染血的椅脚→ 将试剂喷到绳子附近；③左下角的尸体→ 白线、匕首、手机、手枪；③正门旁的帘幕。</li>
+          <li class="step">移动到<em>伽蓝王宫王室居住区</em>和那由他对话；移动到<em>伽蓝王宫谒见厅</em>和伽蓝对话；移动到<em>市区</em>。</li>
+          <li class="step">回到王室居住区：①右下倒下的壶（成就“总是留意四周”）；②右下的房间。</li>
+          <li class="step">移动到<em>伽蓝王宫英果大臣的寝室</em>：①左下的足迹；②桌上的注射器；③椅子上的记事本；和达兹对话后调查①桌子上的文件；②下方的法律书；③墙上的照片。</li>
+          <li class="step"><b>出示</b><em>父亲的照片</em>；<b>出示</b><em>阿玛拉暗杀案相关资料</em>；和达兹对话→ <b>出示</b><em>红蝶吊坠</em>。</li>
+          <li class="step">识破 → 左手手肘 → “只有我那一”→ 识破！→ <b>出示</b><em>女性的照片</em>→ 指出左边的紫色书籍。</li>
+          <li class="step">移动到<em>四妙寺</em>与那由多对话；移动到<em>伽蓝王宫谒见厅</em>与伽蓝对话；<b>出示</b><em>女性的照片</em>完成追加对话。</li>
+          <li class="step">移动到<em>原史布国三法律事务所</em>，和成步堂完成全部对话。</li>
+        </ol>
+        <h3>法庭第二天 ①</h3>
+        <ol class="steps">
+          <li class="step">“被告人的申辩”→ 选择“追问”；<b>出示</b><em>神秘的血迹</em>；“第三人隐藏的地方是？”→ 指出棺椁。</li>
+          <li class="step">“大臣是在何时遇害的？”→ 杜鲁克进入灵庙前；案发前后目击到的情景→ 选择“追问”→ 大约下午 2 点半后。</li>
+          <li class="step">选择“追问”→ 追究到底；“父亲大人发出惨叫之后”→ <b>出示</b><em>沃斯的证词</em>。</li>
+          <li class="step">“大臣之所欲发出惨叫，是因为”→ <b>出示</b><em>止痛针</em>；“为何英果大臣背部被刺却没觉察？”→ 该怎么办？→ 继续辩护。</li>
+          <li class="step">“为了查明真相”→ <b>出示</b><em>灵华·帕多玛·苍苑</em>→ 拜托她。</li>
+          <li class="step">御魂启示：3 → 听觉“男人的声音”；<b>出示</b><em>灵庙的现场照片</em>，指出手机；3 → 听觉“狮子的咆哮”→ 苍苑王国市区。</li>
+          <li class="step">“那道爆炸声的真面目究竟是什么？”→ <b>出示</b><em>沃斯的证词</em>“爆炸声”；5 → 听觉 → <b>出示</b><em>沃斯的证词</em>与“案件发生在下午3点”矛盾。</li>
+          <li class="step">“英果大臣看到的影像”→ <b>出示</b><em>大臣的记事本</em>。</li>
+        </ol>
+        <h3>法庭第二天 ②</h3>
+        <ol class="steps">
+          <li class="step"><b>出示</b><em>宝石</em>；里真宵用灵媒术“姥嬷”；<b>出示</b><em>女性的照片</em>；<b>出示</b><em>姥嬷</em>。</li>
+          <li class="step">“阿玛拉陛下用了什么方法从现场消失……”→ <b>出示</b><em>神秘的血迹</em>；“这起案件的被害人只有大臣”→ <b>出示</b><em>杜鲁克·史布国三</em>。</li>
+          <li class="step">“阿玛拉女士用灵媒术召唤出”→ 指出棺椁；“凶手把杜鲁克”→ <b>出示</b><em>绫里真宵</em>；“那时的杜鲁克……”→ <b>出示</b><em>阿玛拉·希格塔尔·苍苑</em>。</li>
+          <li class="step">“证明她当时在场的证据”→ <b>出示</b><em>红蝶吊坠</em>；<b>出示</b><em>杜鲁克的尸体照片</em>→ 指出“蓝蝶吊坠”。</li>
+          <li class="step">“作案动机”→ 识破 → 左手中指；“如果不是伽蓝检察官”→ <b>出示</b><em>阿玛拉·希格塔尔·苍苑</em>；<b>出示</b><em>伽蓝·希格塔尔·苍苑</em>。</li>
+          <li class="step">“知道姥嬷的真实身份吗？”→ 出示<em>女性的照片</em>，指出 15 年前照片里的婴儿→ <b>出示</b><em>灵华·帕多玛·苍苑</em>。</li>
+          <li class="step">“你有个不能曝光的把柄”→ <b>出示</b><em>阿玛拉暗杀案相关资料</em>；<b>出示</b><em>杜鲁克的律师徽章</em>；<b>出示</b><em>父亲的照片</em>。</li>
+          <li class="step">御魂启示：4 → 视觉“背景镜子上反射出来的手”；放开打火机后露出手上纹身→ <b>出示</b><em>灵庙的现场照片</em>，指出“灵庙”→“棺椁”。</li>
+          <li class="step">“能藏匿血衣的地方是？”→ 指出左手处的血迹；<b>出示</b><em>英果·卡尔克尔·苍苑</em>→ 没有 → 指控。</li>
+          <li class="step">思考路线：始祖的宝玉→ 伽蓝执着于秘宝的原因是为了获得灵力；没有通灵能力就会失去当女王的资格→ <b>出示</b><em>始祖的宝玉</em>→ <b>出示</b><em>杜鲁克的律师徽章</em>。</li>
+        </ol>
+      </section>
+
+      <section class="case" id="special">
+        <h2><span class="num">SPECIAL</span>特别篇 · 跨越时空的逆转</h2>
+        <p class="src">源：PDF 第 181–182 页</p>
+        <h3>调查第一天</h3>
+        <ol class="steps">
+          <li class="step">调查门旁边的植物“查理”（按顺序玩到此处解锁成就“查理前辈”）。与矢张政志完成全部对话，移动到<em>拘留所</em>。</li>
+          <li class="step">移动到<em>尺伦公园停船处</em>：①调查“牛形灯笼”的宣传册；②与御剑怜侍完成全部对话；③移动到<em>飞船婚宴会场</em>。</li>
+          <li class="step">在<em>飞船婚宴会场</em>：①与宝月茜完成全部对话，获得<em>时光机</em>；②调查远处与近处被破坏的“牛形灯笼”（按顺序解锁成就“梯子与人字梯”），获得<em>坏掉的灯笼</em>；③拉近视角调查白线绕成的尸体痕迹，获得<em>被害人的照片</em>；④调查尸体旁白纸，获得<em>米仓的字条</em>。</li>
+          <li class="step">与尺伦亮完成全部对话→ <b>出示</b><em>露的吊坠</em>→ 完成新增对话→ 移动到<em>尺伦公馆大厅</em>。</li>
+          <li class="step">在<em>尺伦公馆大厅</em>：①调查左侧壁炉上的照片，获得<em>尺伦光的照片</em>；②调查小桌上的照片，获得<em>婚宴的照片</em>；③调查地上的“卡片”和右侧的“花束”；④出示<em>尺伦光的照片</em>；⑤与十文字一治完成全部对话。</li>
+          <li class="step">移动到<em>尺伦公园停船处</em>：①与矢张政志完成全部对话；②选择“出示勾玉”，在“如果你跟案件无关……”时出示人物<em>大津部露</em>；③“这件证物能证明你曾经搭过那艘飞船”→ <b>出示</b><em>名片盒</em>；④完成对话，获得<em>矢张的素描</em>和<em>机库的照片</em>。</li>
+          <li class="step">移动到<em>拘留所</em>，与大津部露完成全部对话。</li>
+        </ol>
+        <h3>法庭第一天</h3>
+        <ol class="steps">
+          <li class="step">切换到左侧画面（初始视角，摇杆向右推），调查女仆身后的“门”。</li>
+          <li class="step">“能证明放了尸体的灯笼是从其他地方移动到会场的证据是？”→ 只要看了这件证物就能明白花瓣是在什么地方混进来的。</li>
+          <li class="step">“有一个人可能使用露小姐的门禁卡进入了机库，我要求让他作证！”→ 询问矢张政志，连续选择“追问”（“成步堂你这个笨蛋！”→“我真是看错你了！”→“我们可是从小学起就认识了！”→“我要跟你绝交～”）。</li>
+          <li class="step"><b>出示证物</b><em>飞船的宣传册</em>：“只要看过飞船资料，就会知道有两只公天马牛了吧！”选项任意。</li>
+          <li class="step">“矢张所做的事情～搬运灯笼的时候～”→ 选择“追问”；“是这样吗？矢张刚刚的发言重要吗？”→ 选择“重要”；“我在逃离船舱之后搬运了灯笼”→ <b>出示</b><em>坏掉的灯笼</em>。</li>
+          <li class="step"><b>出示</b>大津部露手中的<em>花束</em>；“能够证明婚宴举办了两次的证据是……”→ 选择“所有出席者”。</li>
+        </ol>
+        <h3>调查第二天</h3>
+        <ol class="steps">
+          <li class="step">与矢张政志完成全部对话，移动到<em>拘留所</em>与大津部露对话；移动到<em>尺伦公园停船处</em>，推进剧情后移动到<em>飞船机库</em>。</li>
+          <li class="step">在<em>飞船机库</em>：①调查两个并排的“天马牛灯笼”；②调查蛋糕旁的“烛台”，获得<em>机库里的烛台</em>；③调查蛋糕右侧的“开关”，获得<em>升降台的血迹</em>；④出示<em>升降台的血迹</em>并与宝月茜完成对话；⑤“这只是我的推理……但这两道血迹”→ 选项任意。</li>
+          <li class="step">移动到<em>尺伦公馆大厅</em>：①与尺伦亮完成全部对话；②<b>出示</b><em>机库里的烛台</em>；③“亮先生的笔记本……”→ 选项任意，获得<em>亮的笔记</em>和<em>新闻剪报</em>。</li>
+          <li class="step">移动到<em>尺伦公园停船处</em>：①与十文字一治完成全部对话；②出示<em>机库里的烛台</em>，出示人物<em>尺伦亮</em>；③“能证明亮先生有作案动机的证物”→ <b>出示</b><em>新闻剪报</em>；④“能证明亮先生被刺伤与本案有关的证物”→ <b>出示</b><em>升降台的血迹</em>；⑤“留在升降台的血迹能证明……”→ 选择“亮就在案发现场”。</li>
+        </ol>
+        <h3>法庭第二天</h3>
+        <ol class="steps">
+          <li class="step">询问尺伦亮“案发时的记忆”→ 选择“追问”；“亮先生没有去过机库的证据就是”→ <b>出示</b><em>进入机库的记录</em>。</li>
+          <li class="step">“是否能证明有另一条路线能通往观景甲板”→ 出示左侧的<em>逃生舱门</em>；“亮先生是从哪里前往观景甲板的？”→ 选择“爱的力量”；“亮先生沿着飞船外壁前往”→ 选择“飞船并没有在飞行”。</li>
+          <li class="step">“哪一件证物能够证明案发当时船外的情形”→ <b>出示</b><em>矢张的素描</em>；矢张看见的翼龙其实是→ 出示右下角的<em>地图告示板</em>。</li>
+          <li class="step">“真相～坦白真相～”→ <b>出示</b><em>烟雾机</em>；“虽然腹部的伤势很重……”→ 选择“追问”→ 加入证言；出示<em>机库里的烛台</em>。</li>
+          <li class="step">“亮先生搞错凶器的理由是……”→ 选择“他丧失了记忆”；“我主张亮先生患有记忆障碍的证据是”→ <b>出示</b><em>新闻剪报</em>。</li>
+          <li class="step">“是否要将笔记正式认定为证人的记忆呢？”→ 选择“不好”；调查<em>笔记本的封面</em>→ 调查“破损的部分”→ 选择“使用指纹采集粉”。</li>
+          <li class="step">给右页上侧“撒上粉末”后“吹气”→“决定”显现文字；右页下侧同样操作；调查被撕掉的内页。</li>
+          <li class="step">“笔记内页被撕掉的原因是”→ 选择“被第三人撕掉了”；<b>出示人物</b><em>十文字一治</em>。</li>
+          <li class="step">询问十文字一治“撕掉笔记内页的理由”→ 选择“追问”→“藏起尸体时的情况”→ 加入证言。</li>
+          <li class="step">“我把尚有余温的尸体藏到了替换用的公天马牛灯笼里面”→ <b>出示</b><em>坏掉的灯笼</em>；“能够证明被害人在灯笼里时还活着的证据是”→ <b>出示</b>沾血的<em>门把手</em>。</li>
+          <li class="step">“能证明第三人存在的证物是”→ <b>出示</b><em>米仓的字条</em>；“证明字条并非被害人所写的证物是”→ <b>出示</b><em>机库里的烛台</em>。</li>
+          <li class="step">“隐藏在米仓先生背后指示一切的人是”→ 选择“光的未婚夫”；<b>出示</b><em>尺伦光的照片</em>。</li>
+          <li class="step">“是否要指控十文字先生为真凶？”→ 选项任意；最后的询问“不再进行多余的陈述”→ 选择“追问”→ 关于案发当天的行动→ 加入证言。</li>
+          <li class="step"><b>出示</b><em>婚宴的照片</em>；“我身边随时都有家族成员看着，根本没有机会下手。”</li>
+        </ol>
+      </section>
+
+      <section class="case" id="trophy">
+        <h2><span class="num">EXTRA</span>成就 / 奖杯（逆转裁判6 相关）</h2>
+        <p class="src">源：PDF 第 183–185 页。王泥喜精选集共 32 个奖杯：白金 1 / 金 5 / 银 14 / 铜 12；全成就难度 3/10，约 80 小时，最少通关 1 次。</p>
+        <div class="note">流程奖杯必须从“开始新游戏”或“章节开头”完整玩到章节结束；中途从“选择章节”接手后半段不会跳杯。建议关闭“故事模式”，否则部分奖杯无法获得。错过的奖杯可在通关后用“选择章节”补齐。</div>
+        <table>
+          <thead><tr><th>奖杯</th><th>类别</th><th>解锁条件 / 获取要点</th></tr></thead>
+          <tbody>
+            <tr><td>逆转的异国人</td><td>铜杯 / 15点</td><td>从“开始新游戏”或“选择章节：序章”开始，通关逆转裁判6 第 1 话。</td></tr>
+            <tr><td>逆转的魔术秀</td><td>铜杯 / 15点</td><td>从新游戏或“选择章节：调查第 1 天开始”，通关第 2 话。</td></tr>
+            <tr><td>逆转的仪式</td><td>铜杯 / 15点</td><td>从新游戏或“选择章节：调查第 1 天开始”，通关第 3 话。</td></tr>
+            <tr><td>逆转表演厅</td><td>铜杯 / 15点</td><td>从新游戏或“选择章节：法庭第 1 天开庭”，通关第 4 话。</td></tr>
+            <tr><td>逆转的大革命</td><td>银杯</td><td>从新游戏或“选择章节：调查第 1 天开始”，通关第 5 话。</td></tr>
+            <tr><td>技术侦查专家</td><td>金杯 / 60点</td><td>4/5/6 代所有技术侦查各完成一次以上；含 6 代第 2 话调查棺材上的指纹、第 3 话调查石碑下方的血迹。</td></tr>
+            <tr><td>搞砸了啊</td><td>银杯</td><td>第 2 话“调查第 1 天 向菜菜野美美打听”，在成步堂万事通事务所把<em>美贯的笔记本</em>出示给心音（还给她之前）。</td></tr>
+            <tr><td>美美的人生</td><td>银杯 / 30点</td><td>第 2 话“法庭第 1 天 案件的真相”，在“她的失误是什么？”选择“人生”。</td></tr>
+            <tr><td>异国的菜谱</td><td>银杯</td><td>第 3 话“调查第 2 天 调查据点”，在革命派的隐匿处调查杜鲁克的作战指示图 2 次。</td></tr>
+            <tr><td>梯子与人字梯</td><td>金杯 / 60点</td><td>共 7 处；含第 3 话“调查第 1 天 向可疑的男子打听”调查黄金飞机、特别篇“调查第 1 天 调查婚宴会场”调查倒地的灯笼等。</td></tr>
+            <tr><td>查理前辈</td><td>金杯 / 60点</td><td>彻底调查观叶植物查理，共 8 处；含 6 代第 2 话“调查第 1 天 开始调查”、第 5 话“调查第 1 天 开始”、特别篇“调查第 1 天 开始”。</td></tr>
+            <tr><td>新人是很辛苦的</td><td>金杯 / 60点</td><td>听王泥喜讲完事务所遭遇，共 4 项；含第 5 话“调查第 1 天 调查第 1 天开始”后与中士完成全部对话。</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <details id="story">
+        <summary>作品回顾与设定（PDF 第 143 页起）</summary>
+        <p>《逆转裁判6》2016 年 9 月 8 日发售于 3DS，Capcom 出品。故事分为若干篇章，以成步堂龙一失踪的三年为间隔：王泥喜法介在“苍苑王国”的法庭与灵媒制度中直面“最终逆转”，绫里真宵则在美国经历“失落的逆转”。本作把“御魂启示”与“灵媒”作为核心系统，苍苑的“律法不需要法槌”等设定与前作差异明显。</p>
+        <p>“异国的逆转”：系列最大的特色是舞台从日本移至虚构的苍苑王国。苍苑位于西亚，是灵媒文化发源地；语言中“法”与“巫术”同源，女王同时是最高灵媒师。围绕始祖的宝玉与秘宝传说展开的阴谋，串起王泥喜与那由他的身世线。</p>
+        <p class="note">本区仅收录原书“6代回顾”开篇要点；完整角色小传与剧情回顾请查阅原书 PDF 第 143–161 页。</p>
+      </details>
+
+      <footer>
+        <div>内容整理自《逆转系列终极档案》（扫描版 PDF），流程攻略对应原书第 174–184 页，作品回顾对应第 142–160 页。OCR 整理版可能存在个别错字，以原书为准。</div>
+        <div class="friends" style="margin-bottom:0">
+          <a href="index.html">诗词名句 · 初中</a>
+          <a href="gaokao.html">诗词名句 · 高考</a>
+          <a href="chengyu.html">严老师猜成语</a>
+          <a href="ace6.html" class="on">逆转6攻略</a>
+        </div>
+      </footer>
+    </main>
+  </div>
+</div>
+<button id="top" title="回到顶部">↑</button>
+<script>
+(function(){
+  var root=document.documentElement, key="ace6-theme";
+  try{var t=localStorage.getItem(key); if(t)root.dataset.theme=t;}catch(e){}
+  document.getElementById("btn-theme").addEventListener("click",function(){
+    var next=root.dataset.theme==="light"?"dark":"light";
+    root.dataset.theme=next;
+    try{localStorage.setItem(key,next);}catch(e){}
+  });
+  var q=document.getElementById("q"), count=document.getElementById("count");
+  var steps=[].slice.call(document.querySelectorAll(".step"));
+  var total=steps.length;
+  q.addEventListener("input",function(){
+    var s=q.value.trim().toLowerCase(), shown=0;
+    steps.forEach(function(li){var hit=!s||li.textContent.toLowerCase().indexOf(s)>=0;li.hidden=!hit;if(hit)shown++;});
+    document.querySelectorAll("section.case").forEach(function(sec){
+      var any=[].slice.call(sec.querySelectorAll(".step")).some(function(li){return !li.hidden;});
+      sec.hidden=!!s&&!any;
+    });
+    count.textContent=s?("命中 "+shown+" / "+total+" 步"):("共 "+total+" 步 · 6 章");
+  });
+  var top=document.getElementById("top");
+  window.addEventListener("scroll",function(){top.style.display=window.scrollY>500?"block":"none";});
+  top.addEventListener("click",function(){window.scrollTo({top:0,behavior:"smooth"});});
+})();
+</script>
+</body>
+</html>

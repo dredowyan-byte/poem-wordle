@@ -574,6 +574,7 @@ function renderMeta() {
     ? `<span class="tag hot">${state.win ? "已猜中" : "已揭晓"}</span>`
     : `<span class="tag">剩 ${left} 次</span>`;
   html += `<a class="tag" href="index.html" title="严老师诗词名句猜猜看">诗词版 →</a>`;
+  html += `<a class="tag" href="ace6.html" title="逆转裁判6 流程攻略">逆转6攻略 →</a>`;
   $("meta").innerHTML = html;
   $("seg").addEventListener("click", e => {
     const b = e.target.closest("button[data-diff]");
