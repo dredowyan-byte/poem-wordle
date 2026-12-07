@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<title>文言实词虚词 · 蛋仔对决</title>
+<title>严老师的文言文词语大挑战</title>
 <style>
   :root{
     --blue:#3aa6f2; --blue-d:#2b8fd6; --blue-soft:#eaf5ff; --blue-line:#b6ddfa;
@@ -36,7 +36,8 @@
   .egg-big{font-size:64px; line-height:1; filter:drop-shadow(0 10px 18px rgba(180,150,220,.35)); animation:bob 2.6s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
   .title{
-    font-family:var(--round); font-size:clamp(26px,4.6vw,42px); font-weight:800; letter-spacing:.04em; margin:0;
+    font-family:var(--round); font-size:clamp(22px,6.4vw,40px); font-weight:800; letter-spacing:.04em; margin:0;
+    text-wrap:balance;
     background:linear-gradient(96deg,#6fc3f7 0%,#8f7ff0 38%,#f07ab0 68%,#f6b24a 100%);
     -webkit-background-clip:text; background-clip:text; color:transparent;
   }
@@ -241,8 +242,8 @@
   <!-- ========== 开始 ========== -->
   <section class="screen show" id="screen-start">
     <div class="egg-big">🥚</div>
-    <h1 class="title">文言实词虚词 · 蛋仔对决</h1>
-    <p class="subtitle">—— <span id="lv-label">初中版</span> · <span id="lv-count">120</span> 词闯关挑战赛 ——</p>
+    <h1 class="title">严老师的文言文词语大挑战</h1>
+    <p class="subtitle">—— <span id="lv-label">初中版</span> · <span id="lv-count">120</span> 题闯关挑战赛 ——</p>
     <div class="vs-row">
       <span class="vs-chip blue">🐣 男生组</span>
       <span class="vs">VS</span>
@@ -258,13 +259,14 @@
         <li>两组选项各自独立随机排序，正确答案位置每题都不同，切勿寻找规律！</li>
         <li>答错本组该题锁定，另一组仍可抢答；两组都错或超时则无人得分。</li>
         <li>题库涵盖<span id="lv-scope">部编版七至九年级</span>的 <span id="lv-count2">120</span> 个文言实词和虚词，共 12 回合。</li>
+        <li>每次开始都重新随机抽 12 题，最近 60 题不会重复出现。</li>
       </ul>
     </div>
     <div class="links">
       <a href="index.html">诗词名句猜猜看 · 初中</a>
       <a href="gaokao.html">诗词名句猜猜看 · 高中</a>
       <a href="chengyu.html">成语猜猜看</a>
-      <a href="wenyan-senior.html">高中版 · 文言实词虚词</a>
+      <a href="wenyan-senior.html">高中版 · 文言文词语大挑战</a>
     </div>
   </section>
 
@@ -326,7 +328,7 @@
       <a href="index.html">诗词名句猜猜看 · 初中</a>
       <a href="gaokao.html">诗词名句猜猜看 · 高中</a>
       <a href="chengyu.html">成语猜猜看</a>
-      <a href="wenyan-senior.html">高中版 · 文言实词虚词</a>
+      <a href="wenyan-senior.html">高中版 · 文言文词语大挑战</a>
     </div>
   </section>
 
@@ -365,10 +367,31 @@ function show(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("show", s.id === id));
 }
 
-/* 抽题：一局 12 题不重复 */
+/* 抽题：每次进游戏重新随机，一局 12 题不重复；最近 60 题不再出现（与成语版一致） */
+const RECENT_KEY = "wenyan-recent-" + LEVEL_NAME;
+const RECENT_MAX = 60;
+const qKey = q => q.w + "|" + q.s;
+
+function loadRecent() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) { return []; }
+}
+
+function saveRecent(keys) {
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(keys.slice(0, RECENT_MAX))); } catch (e) {}
+}
+
 function pickQueue() {
-  const pool = DATA.map((q, i) => i);
-  return shuffle(pool).slice(0, Math.min(TOTAL_ROUNDS, pool.length));
+  const recent = new Set(loadRecent());
+  const fresh = [], old = [];
+  DATA.forEach((q, i) => (recent.has(qKey(q)) ? old : fresh).push(i));
+  let pool = shuffle(fresh.slice());
+  if (pool.length < TOTAL_ROUNDS) pool = pool.concat(shuffle(old.slice()));
+  const picked = pool.slice(0, Math.min(TOTAL_ROUNDS, pool.length));
+  saveRecent(picked.map(i => qKey(DATA[i])).concat(loadRecent()));
+  return picked;
 }
 
 function buildProgress() {
