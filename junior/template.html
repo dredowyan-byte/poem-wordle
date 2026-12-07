@@ -55,7 +55,7 @@
 
   /* ---------- meta ---------- */
   .meta{
-    display:flex;align-items:center;justify-content:center;gap:8px;
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 6px;
     padding:12px 0 4px; font-size:12px; color:var(--muted); letter-spacing:.05em; min-height:32px;
   }
   .tag{
@@ -314,7 +314,7 @@
       <span class="cap">灰：句中无此字</span>
     </div>
     <p style="margin-top:6px">题目 80% 出自初中课本（七上—九下），20% 出自课外名句。字可点选，也可用输入法直接打字。每次打开随机一题，最近玩过的 24 句不会重复；想玩当天固定的题目，在网址后加 #daily。</p>
-    <p style="margin-top:2px">同类游戏：<a class="poem-link" href="chengyu.html">严老师的成语猜猜看 ↗</a></p>
+    <p style="margin-top:2px">同类游戏：<a class="poem-link" href="chengyu.html">严老师的成语猜猜看 ↗</a><br>文言实词虚词：<a class="poem-link" href="wenyan-junior.html">初中版 ↗</a> · <a class="poem-link" href="wenyan-senior.html">高中版 ↗</a></p>
     <button class="btn primary" id="help-close" style="width:100%;margin-top:6px">开始</button>
   </div>
 </div>
@@ -530,7 +530,10 @@ function renderMeta() {
   let html = `<span class="tag">${kind}</span><span class="tag">${src}</span>`;
   if (!state.done) html += `<span class="tag">剩 ${left} 次</span>`;
   else html += `<span class="tag hot">${state.win ? "已猜中" : "已揭晓"}</span>`;
-  html += `<a class="tag" href="gaokao.html" title="高中版 · 高考必背 60 篇">高中版 →</a>`;
+  html += `<a class="tag" href="gaokao.html" title="高中版 · 高考必背 60 篇">高中版 →</a>` +
+    `<a class="tag" href="chengyu.html" title="严老师的成语猜猜看">成语 →</a>` +
+    `<a class="tag" href="wenyan-junior.html" title="文言实词虚词大作战·初中版">文言 →</a>` +
+    `<a class="tag" href="ace6.html" title="逆转裁判6 流程攻略">逆转6攻略 →</a>`;
   $("meta").innerHTML = html;
 }
 

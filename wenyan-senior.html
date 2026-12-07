@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>文言实词虚词 · 蛋仔对决</title>
+<style>
+  :root{
+    --blue:#3aa6f2; --blue-d:#2b8fd6; --blue-soft:#eaf5ff; --blue-line:#b6ddfa;
+    --red:#f0506e; --red-d:#dc3557; --red-soft:#fff0f3; --red-line:#f9bdca;
+    --gold:#f6c945; --orange:#f0903a; --ink:#2f2a3d; --muted:#7a7390;
+    --card:#ffffff; --line:#e7e1f2;
+    --ui:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    --round:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--ink); font-family:var(--ui);
+    background:
+      radial-gradient(60% 45% at 12% 8%, rgba(255,214,232,.75), transparent 70%),
+      radial-gradient(55% 40% at 88% 14%, rgba(206,231,255,.85), transparent 72%),
+      radial-gradient(70% 50% at 50% 100%, rgba(226,214,255,.75), transparent 70%),
+      linear-gradient(150deg,#f7f1fd 0%,#f3f0ff 45%,#eef5ff 100%);
+    background-attachment:fixed;
+    display:flex; justify-content:center;
+    overflow-x:hidden;
+  }
+  .app{width:100%; max-width:1180px; min-height:100dvh; padding:14px 16px calc(16px + env(safe-area-inset-bottom)); display:flex; flex-direction:column}
+  .screen{display:none; flex:1; flex-direction:column; min-height:0}
+  .screen.show{display:flex}
+
+  /* ============ 开始页 ============ */
+  #screen-start{align-items:center; justify-content:center; text-align:center; gap:14px; padding:8vh 0 4vh}
+  .egg-big{font-size:64px; line-height:1; filter:drop-shadow(0 10px 18px rgba(180,150,220,.35)); animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+  .title{
+    font-family:var(--round); font-size:clamp(26px,4.6vw,42px); font-weight:800; letter-spacing:.04em; margin:0;
+    background:linear-gradient(96deg,#6fc3f7 0%,#8f7ff0 38%,#f07ab0 68%,#f6b24a 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .subtitle{font-size:clamp(12px,1.6vw,14px); color:var(--muted); letter-spacing:.14em; margin:2px 0 0}
+  .vs-row{display:flex; align-items:center; gap:14px; margin:6px 0 4px}
+  .vs-chip{
+    display:inline-flex; align-items:center; gap:7px; padding:8px 18px; border-radius:999px;
+    color:#fff; font-weight:700; font-size:15px; letter-spacing:.04em;
+    box-shadow:0 8px 20px rgba(80,120,200,.22);
+  }
+  .vs-chip.blue{background:linear-gradient(160deg,#5cb8f8,#2b8fd6)}
+  .vs-chip.red{background:linear-gradient(160deg,#f8748e,#dc3557)}
+  .vs{font-family:var(--round); font-weight:800; font-size:20px; color:#f0903a; letter-spacing:.1em}
+  .btn-start{
+    margin-top:6px; border:0; cursor:pointer; font-family:var(--round); font-weight:800;
+    font-size:clamp(17px,2.2vw,21px); letter-spacing:.16em; color:#fff;
+    padding:14px 54px; border-radius:999px;
+    background:linear-gradient(180deg,#ffb648,#f08a2a);
+    box-shadow:0 12px 26px rgba(240,138,42,.38), inset 0 -3px 0 rgba(0,0,0,.08);
+    transition:transform .12s, box-shadow .2s;
+  }
+  .btn-start:active{transform:translateY(2px) scale(.99); box-shadow:0 6px 16px rgba(240,138,42,.34)}
+  .rules{
+    margin-top:12px; width:min(100%,560px); text-align:left; background:rgba(255,255,255,.82);
+    border:1px solid rgba(255,255,255,.9); border-radius:18px; padding:16px 18px;
+    box-shadow:0 14px 34px rgba(150,130,200,.14); backdrop-filter:blur(6px);
+  }
+  .rules h3{margin:0 0 8px; font-size:14px; letter-spacing:.1em; color:#7a5bd0}
+  .rules ul{margin:0; padding-left:18px; font-size:12.5px; line-height:1.95; color:#5f5878}
+  .rules b{color:#e0552f}
+  .rules kbd{
+    display:inline-block; min-width:20px; padding:1px 5px; margin:0 1px; border-radius:5px;
+    background:#fff; border:1px solid #d9d2ea; box-shadow:0 1px 0 #d9d2ea;
+    font-family:var(--ui); font-size:11px; color:#5a5273;
+  }
+  .links{margin-top:16px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; font-size:12px}
+  .links a{color:#7a6fb0; text-decoration:none; padding:6px 14px; border-radius:999px; background:rgba(255,255,255,.7); border:1px solid rgba(200,190,230,.7); transition:.15s}
+  .links a:hover{background:#fff; color:#5a4bb0}
+
+  /* ============ 对战页 ============ */
+  #screen-play{gap:10px}
+  .hud{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; padding-top:2px}
+  .team{
+    display:flex; align-items:center; gap:10px; padding:8px 14px; border-radius:16px; color:#fff;
+    box-shadow:0 8px 20px rgba(90,130,200,.2); min-width:0;
+  }
+  .team.blue{background:linear-gradient(150deg,#5fbcf9,#2b8fd6)}
+  .team.red{background:linear-gradient(150deg,#f8768f,#dc3557); flex-direction:row-reverse}
+  .team .egg{font-size:22px; flex:none}
+  .team .meta{display:flex; flex-direction:column; min-width:0; gap:2px}
+  .team.red .meta{align-items:flex-end}
+  .team .name{font-size:12.5px; font-weight:700; letter-spacing:.08em; white-space:nowrap}
+  .team .combo{
+    font-size:10px; letter-spacing:.04em; padding:1px 8px; border-radius:999px;
+    background:rgba(255,255,255,.24); white-space:nowrap;
+  }
+  .team .combo.hot{background:rgba(255,236,160,.95); color:#a35a00; font-weight:700}
+  .team .score{font-family:var(--round); font-size:26px; font-weight:800; line-height:1; margin-left:auto}
+  .team.red .score{margin-left:0; margin-right:auto}
+  .round-card{
+    background:#fff; border-radius:14px; padding:6px 16px; text-align:center;
+    box-shadow:0 6px 18px rgba(140,120,190,.16); border:1px solid rgba(230,225,245,.9);
+  }
+  .round-card .rl{font-size:9px; letter-spacing:.28em; color:var(--muted)}
+  .round-card .rv{font-family:var(--round); font-size:19px; font-weight:800; letter-spacing:.04em}
+  .progress{height:8px; border-radius:999px; background:#e7e1f4; overflow:hidden; display:flex; gap:3px; padding:0}
+  .progress i{flex:1; border-radius:999px; background:#ded6ee; transition:background .3s}
+  .progress i.on{background:linear-gradient(90deg,#5ec98a,#f3d24b)}
+  .progress i.now{background:linear-gradient(90deg,#f6b93b,#f0703a)}
+  .progress i.done{background:#9dd3b0}
+
+  .arena{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.34fr) minmax(0,1fr); gap:12px; flex:1; min-height:0}
+  .panel{
+    border-radius:20px; padding:12px; display:flex; flex-direction:column; gap:10px;
+    background:rgba(255,255,255,.66); border:2px solid var(--blue-line);
+    box-shadow:0 12px 30px rgba(140,150,210,.12);
+  }
+  .panel.blue{background:linear-gradient(180deg,#f2faff,#e8f5ff)}
+  .panel.red{border-color:var(--red-line); background:linear-gradient(180deg,#fff6f8,#ffedf1)}
+  .panel-title{font-size:12px; font-weight:700; letter-spacing:.06em; text-align:center; display:flex; align-items:center; justify-content:center; gap:6px}
+  .panel.blue .panel-title{color:#2b8fd6}
+  .panel.red .panel-title{color:#dc3557}
+  .opts{display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:10px; flex:1; min-height:0}
+  .opt{
+    position:relative; border:1.5px solid #e9e4f4; background:#fff; border-radius:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px; padding:8px 10px;
+    font-family:var(--round); font-size:clamp(14px,1.5vw,18px); color:var(--ink); font-weight:600;
+    box-shadow:0 4px 12px rgba(150,140,200,.1); transition:transform .1s, box-shadow .2s, background .2s, border-color .2s;
+    min-height:56px; line-height:1.3;
+  }
+  .opt:hover{border-color:#cfc6e8; box-shadow:0 6px 16px rgba(150,140,200,.16)}
+  .opt:active{transform:scale(.985)}
+  .opt .k{
+    flex:none; width:22px; height:22px; border-radius:50%; display:grid; place-items:center;
+    font-family:var(--ui); font-size:11px; font-weight:700; color:#fff;
+  }
+  .panel.blue .opt .k{background:#5cb3f0}
+  .panel.red .opt .k{background:#f4718c}
+  .opt.right{background:#e8f8ee; border-color:#79c99a; box-shadow:0 0 0 3px rgba(121,201,154,.28)}
+  .opt.wrong{background:#fdecef; border-color:#f08ba0; animation:shake .32s}
+  .opt.dim{opacity:.42}
+  .opt:disabled{cursor:default}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .keys{font-size:10.5px; color:var(--muted); text-align:center; letter-spacing:.06em}
+  .keys kbd{display:inline-block; min-width:18px; padding:1px 4px; margin:0 1px; border-radius:4px; background:#fff; border:1px solid #ddd6ee; box-shadow:0 1px 0 #ddd6ee; font-family:var(--ui); font-size:10px; color:#5a5273}
+  .status{
+    border-radius:10px; padding:7px 10px; text-align:center; font-size:11.5px; font-weight:600; letter-spacing:.04em;
+    background:rgba(255,255,255,.9); color:var(--muted); border:1px dashed rgba(180,175,205,.7);
+    transition:.2s;
+  }
+  .status.ok{background:#e8f8ee; color:#2f8b57; border-color:#a8dcbe; border-style:solid}
+  .status.no{background:#fdecef; color:#c93a55; border-color:#f3b4c1; border-style:solid}
+
+  .quiz{
+    border-radius:22px; padding:4px; display:flex; flex-direction:column;
+    background:linear-gradient(140deg,#f9d24f,#f0903a 60%,#f7c04a);
+    box-shadow:0 16px 36px rgba(230,160,60,.22);
+    min-height:0;
+  }
+  .quiz-in{
+    background:#fffdf9; border-radius:19px; flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:14px; padding:22px 20px; text-align:center; min-height:0;
+  }
+  .qtag{
+    font-size:11px; font-weight:700; letter-spacing:.1em; color:#9a6a12;
+    background:linear-gradient(180deg,#ffe9a3,#ffd76e); padding:4px 14px; border-radius:999px;
+    box-shadow:0 2px 6px rgba(230,180,60,.3);
+  }
+  .qask{font-size:clamp(12px,1.4vw,14px); color:var(--muted); letter-spacing:.05em; margin:0}
+  .sentence{
+    font-family:var(--round); font-size:clamp(20px,2.6vw,32px); font-weight:700; line-height:1.75;
+    letter-spacing:.03em; color:#2c2638; margin:0;
+  }
+  .sentence .hl{
+    color:#8a3b00; background:linear-gradient(180deg,transparent 12%,#ffe28a 12%,#ffe28a 88%,transparent 88%);
+    padding:0 3px; border-radius:4px; font-weight:800;
+  }
+  .src{font-size:clamp(11px,1.2vw,13px); color:#9a91ad; letter-spacing:.05em}
+  .timer{width:min(100%,240px); height:6px; border-radius:999px; background:#f0e9dd; overflow:hidden; margin-top:2px}
+  .timer i{display:block; height:100%; width:100%; border-radius:999px; background:linear-gradient(90deg,#5ec98a,#f3d24b 60%,#f0703a); transition:width .1s linear}
+  .timer.low i{background:#f0506e}
+
+  /* ============ 结算页 ============ */
+  #screen-end{align-items:center; justify-content:center; text-align:center; gap:16px; padding:6vh 0}
+  .win-title{font-family:var(--round); font-size:clamp(26px,4.4vw,40px); font-weight:800; margin:0}
+  .win-title.blue{color:#2b8fd6}
+  .win-title.red{color:#dc3557}
+  .win-title.tie{color:#8f7ff0}
+  .final{display:flex; align-items:center; gap:18px; font-family:var(--round)}
+  .final .side{display:flex; flex-direction:column; gap:4px; align-items:center; min-width:110px}
+  .final .side .n{font-size:12px; letter-spacing:.1em; color:var(--muted)}
+  .final .side .v{font-size:38px; font-weight:800; line-height:1}
+  .final .side.blue .v{color:#2b8fd6}
+  .final .side.red .v{color:#dc3557}
+  .final .colon{font-size:26px; color:#c9c2dc}
+  .final .sub{font-size:11px; color:var(--muted); letter-spacing:.06em}
+  .btn-again{
+    border:0; cursor:pointer; font-family:var(--round); font-weight:800; font-size:17px; letter-spacing:.12em;
+    color:#fff; padding:13px 46px; border-radius:999px; background:linear-gradient(180deg,#ffb648,#f08a2a);
+    box-shadow:0 12px 26px rgba(240,138,42,.34);
+  }
+  .btn-again:active{transform:translateY(2px)}
+
+  /* ============ 响应式 ============ */
+  @media (max-width:900px){
+    .arena{grid-template-columns:1fr 1fr; grid-template-areas:"quiz quiz" "blue red"; gap:10px}
+    .quiz{grid-area:quiz; min-height:210px}
+    .panel.blue{grid-area:blue}
+    .panel.red{grid-area:red}
+    .opt{font-size:14px; min-height:50px; padding:6px 6px; gap:5px}
+    .opt .k{width:19px;height:19px;font-size:10px}
+    .panel{padding:9px; gap:8px}
+    .panel-title{font-size:11px}
+    .sentence{font-size:20px}
+    .team .score{font-size:21px}
+    .team{padding:7px 10px; gap:7px}
+    .team .egg{font-size:18px}
+  }
+  @media (max-width:420px){
+    .app{padding:10px 10px calc(12px + env(safe-area-inset-bottom))}
+    .hud{gap:7px}
+    .round-card{padding:5px 9px}
+    .round-card .rv{font-size:15px}
+    .team .name{font-size:11px}
+    .team .combo{display:none}
+    .opt{font-size:12.5px; min-height:32px; border-radius:10px; gap:5px; padding:5px 6px; justify-content:flex-start}
+    .opt .k{width:16px;height:16px;font-size:9px}
+    .opts{grid-template-columns:1fr; gap:6px}
+    .quiz{min-height:178px}
+    .qtag{font-size:10px; padding:3px 11px}
+    .qask{font-size:11px}
+    .sentence{font-size:18px}
+    .keys{font-size:9.5px}
+    .status{font-size:10.5px; padding:5px 8px}
+    .rules ul{font-size:11.5px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========== 开始 ========== -->
+  <section class="screen show" id="screen-start">
+    <div class="egg-big">🥚</div>
+    <h1 class="title">文言实词虚词 · 蛋仔对决</h1>
+    <p class="subtitle">—— <span id="lv-label">初中版</span> · <span id="lv-count">120</span> 词闯关挑战赛 ——</p>
+    <div class="vs-row">
+      <span class="vs-chip blue">🐣 男生组</span>
+      <span class="vs">VS</span>
+      <span class="vs-chip red">女生组 🐥</span>
+    </div>
+    <button class="btn-start" id="btn-start">开始对决</button>
+    <div class="rules">
+      <h3>📖 对战规则</h3>
+      <ul>
+        <li>中间出现一个句子，看谁先判断出<b>标黄加粗的词</b>在句中的正确意思。</li>
+        <li>男生组在左侧蓝色区按 <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 或点选项；女生组在右侧粉色区按 <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd> 或点选项。</li>
+        <li>每题限时 10 秒，答对 +10 分，连续答对触发蛋仔连击额外加分！</li>
+        <li>两组选项各自独立随机排序，正确答案位置每题都不同，切勿寻找规律！</li>
+        <li>答错本组该题锁定，另一组仍可抢答；两组都错或超时则无人得分。</li>
+        <li>题库涵盖<span id="lv-scope">部编版七至九年级</span>的 <span id="lv-count2">120</span> 个文言实词和虚词，共 12 回合。</li>
+      </ul>
+    </div>
+    <div class="links">
+      <a href="index.html">诗词名句猜猜看 · 初中</a>
+      <a href="gaokao.html">诗词名句猜猜看 · 高中</a>
+      <a href="chengyu.html">成语猜猜看</a>
+      <a href="wenyan-junior.html">初中版 · 文言实词虚词</a>
+    </div>
+  </section>
+
+  <!-- ========== 对战 ========== -->
+  <section class="screen" id="screen-play">
+    <div class="hud">
+      <div class="team blue">
+        <span class="egg">🐣</span>
+        <div class="meta"><span class="name">男生组</span><span class="combo" id="combo-boy">连击 0</span></div>
+        <span class="score" id="score-boy">0</span>
+      </div>
+      <div class="round-card"><div class="rl">ROUND</div><div class="rv" id="round-num">1 / 12</div></div>
+      <div class="team red">
+        <span class="egg">🐥</span>
+        <div class="meta"><span class="name">女生组</span><span class="combo" id="combo-girl">连击 0</span></div>
+        <span class="score" id="score-girl">0</span>
+      </div>
+    </div>
+    <div class="progress" id="progress"></div>
+
+    <div class="arena">
+      <section class="panel blue">
+        <div class="panel-title">🐣 男生组 · 在本区抢答</div>
+        <div class="opts" id="opts-boy"></div>
+        <div class="keys">按 <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 抢答</div>
+        <div class="status" id="status-boy">等待抢答</div>
+      </section>
+
+      <section class="quiz">
+        <div class="quiz-in">
+          <div class="qtag" id="qtag">题目 1</div>
+          <p class="qask">下面的词在句中是什么意思？</p>
+          <p class="sentence" id="sentence"></p>
+          <div class="src" id="src"></div>
+          <div class="timer" id="timer"><i></i></div>
+        </div>
+      </section>
+
+      <section class="panel red">
+        <div class="panel-title">女生组 · 在本区抢答 🐥</div>
+        <div class="opts" id="opts-girl"></div>
+        <div class="keys">按 <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd> 抢答</div>
+        <div class="status" id="status-girl">等待抢答</div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ========== 结算 ========== -->
+  <section class="screen" id="screen-end">
+    <div class="egg-big" id="end-egg">🏆</div>
+    <h2 class="win-title" id="win-title">男生组获胜！</h2>
+    <div class="final">
+      <div class="side blue"><span class="n">男生组</span><span class="v" id="end-boy">0</span><span class="sub" id="best-boy">最高连击 0</span></div>
+      <span class="colon">:</span>
+      <div class="side red"><span class="n">女生组</span><span class="v" id="end-girl">0</span><span class="sub" id="best-girl">最高连击 0</span></div>
+    </div>
+    <button class="btn-again" id="btn-again">再来一局</button>
+    <div class="links">
+      <a href="index.html">诗词名句猜猜看 · 初中</a>
+      <a href="gaokao.html">诗词名句猜猜看 · 高中</a>
+      <a href="chengyu.html">成语猜猜看</a>
+      <a href="wenyan-junior.html">初中版 · 文言实词虚词</a>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const DATA = [{"w":"已","s":"学不可以已","src":"《劝学》","a":"停止","opts":["停止","已经","完毕","太"]},{"w":"假","s":"假舟楫者，非能水也","src":"《劝学》","a":"借助，利用","opts":["借助，利用","虚假","假如","宽容"]},{"w":"绝","s":"而绝江河","src":"《劝学》","a":"横渡","opts":["横渡","断绝","停止","极"]},{"w":"跬","s":"故不积跬步","src":"《劝学》","a":"半步","opts":["半步","一步","小步","快步"]},{"w":"锲","s":"锲而不舍","src":"《劝学》","a":"刻","opts":["刻","放弃","断开","磨"]},{"w":"躁","s":"用心躁也","src":"《劝学》","a":"浮躁，不专心","opts":["浮躁，不专心","暴躁","干燥","骄躁"]},{"w":"耻","s":"而耻学于师","src":"《师说》","a":"以……为耻","opts":["以……为耻","耻辱","羞耻","可耻"]},{"w":"攻","s":"术业有专攻","src":"《师说》","a":"学习，钻研","opts":["学习，钻研","攻击","攻打","批评"]},{"w":"遗","s":"小学而大遗","src":"《师说》","a":"遗漏，舍弃","opts":["遗漏，舍弃","遗留","赠送","遗失"]},{"w":"常","s":"圣人无常师","src":"《师说》","a":"固定的","opts":["固定的","经常","平常","常常"]},{"w":"既望","s":"壬戌之秋，七月既望","src":"《赤壁赋》","a":"农历十六日","opts":["农历十六日","十五日","已经看见","月初"]},{"w":"少焉","s":"少焉，月出于东山之上","src":"《赤壁赋》","a":"一会儿","opts":["一会儿","年少时","少许","稍微"]},{"w":"冯","s":"冯虚御风","src":"《赤壁赋》","a":"同「凭」，乘","opts":["同「凭」，乘","姓氏","依附","侵犯"]},{"w":"属","s":"举酒属客","src":"《赤壁赋》","a":"劝请","opts":["劝请","属于","连接","嘱托"]},{"w":"适","s":"而吾与子之所共适","src":"《赤壁赋》","a":"享有","opts":["享有","适合","到……去","恰好"]},{"w":"阴","s":"其阴，济水东流","src":"《登泰山记》","a":"山的北面","opts":["山的北面","阴天","阴影","暗中"]},{"w":"阳","s":"阳谷皆入汶","src":"《登泰山记》","a":"山的南面","opts":["山的南面","太阳","阳光","明亮"]},{"w":"乘","s":"乘风雪","src":"《登泰山记》","a":"冒着","opts":["冒着","乘坐","趁着","登上"]},{"w":"烛","s":"明烛天南","src":"《登泰山记》","a":"照","opts":["照","蜡烛","烛光","烛台"]},{"w":"比及","s":"比及三年","src":"《子路、曾皙、冉有、公西华侍坐》","a":"等到","opts":["等到","比较","比得上","连续"]},{"w":"方","s":"方六七十，如五六十","src":"《子路、曾皙、冉有、公西华侍坐》","a":"方圆","opts":["方圆","正","方法","将要"]},{"w":"哂","s":"夫子哂之","src":"《子路、曾皙、冉有、公西华侍坐》","a":"微笑","opts":["微笑","嘲笑","讥笑","大笑"]},{"w":"与","s":"吾与点也","src":"《子路、曾皙、冉有、公西华侍坐》","a":"赞成","opts":["赞成","和","给予","参与"]},{"w":"爱","s":"百姓皆以王为爱也","src":"《齐桓晋文之事》","a":"吝惜，舍不得","opts":["吝惜，舍不得","喜爱","爱护","爱惜"]},{"w":"辟","s":"欲辟土地，朝秦楚","src":"《齐桓晋文之事》","a":"开拓","opts":["开拓","躲避","邪僻","征召"]},{"w":"御","s":"莫之能御也","src":"《齐桓晋文之事》","a":"抵挡","opts":["抵挡","驾驭","统治","防御"]},{"w":"恶","s":"彼恶知之","src":"《齐桓晋文之事》","a":"怎么，哪里","opts":["怎么，哪里","厌恶","罪恶","丑陋"]},{"w":"盖","s":"技盖至此乎","src":"《庖丁解牛》","a":"同「盍」，何，怎么","opts":["同「盍」，何，怎么","大概","遮盖","因为"]},{"w":"间","s":"彼节者有间","src":"《庖丁解牛》","a":"空隙","opts":["空隙","中间","间隔","离间"]},{"w":"族","s":"每至于族","src":"《庖丁解牛》","a":"筋骨交错聚结的地方","opts":["筋骨交错聚结的地方","家族","种类","灭族"]},{"w":"委","s":"如土委地","src":"《庖丁解牛》","a":"散落，卸落","opts":["散落，卸落","委托","委屈","委派"]},{"w":"鄙","s":"越国以鄙远","src":"《烛之武退秦师》","a":"把……当作边邑","opts":["把……当作边邑","浅陋","边邑","轻视"]},{"w":"陪","s":"焉用亡郑以陪邻","src":"《烛之武退秦师》","a":"增加","opts":["增加","陪伴","辅佐","重叠"]},{"w":"济","s":"朝济而夕设版焉","src":"《烛之武退秦师》","a":"渡河","opts":["渡河","救济","帮助","成功"]},{"w":"阙","s":"若不阙秦，将焉取之","src":"《烛之武退秦师》","a":"侵损，削减","opts":["侵损，削减","宫殿","空缺","缺点"]},{"w":"肆","s":"又欲肆其西封","src":"《烛之武退秦师》","a":"延伸，扩张","opts":["延伸，扩张","放肆","店铺","肆意"]},{"w":"军","s":"沛公军霸上","src":"《鸿门宴》","a":"驻军","opts":["驻军","军队","军营","将军"]},{"w":"幸","s":"妇女无所幸","src":"《鸿门宴》","a":"宠幸","opts":["宠幸","幸运","侥幸","幸亏"]},{"w":"王","s":"沛公欲王关中","src":"《鸿门宴》","a":"称王","opts":["称王","君王","统治","王侯"]},{"w":"蚤","s":"旦日不可不蚤自来谢项王","src":"《鸿门宴》","a":"同「早」","opts":["同「早」","跳蚤","早晚","早晨"]},{"w":"谢","s":"旦日不可不蚤自来谢项王","src":"《鸿门宴》","a":"道歉","opts":["道歉","感谢","辞别","推辞"]},{"w":"督过","s":"闻大王有意督过之","src":"《鸿门宴》","a":"责备","opts":["责备","监督","经过","督促"]},{"w":"私","s":"强公室，杜私门","src":"《谏逐客书》","a":"私人的","opts":["私人的","私自","偏爱","私下"]},{"w":"却","s":"却宾客以业诸侯","src":"《谏逐客书》","a":"使……退却，拒绝","opts":["使……退却，拒绝","但是","惧怕","接受"]},{"w":"致","s":"致昆山之玉","src":"《谏逐客书》","a":"取得，得到","opts":["取得，得到","导致","送达","招致"]},{"w":"爱","s":"秦爱纷奢","src":"《阿房宫赋》","a":"喜爱","opts":["喜爱","吝惜","爱护","爱惜"]},{"w":"递","s":"则递三世可至万世而为君","src":"《阿房宫赋》","a":"传递，延续","opts":["传递，延续","递送","依次","交换"]},{"w":"族","s":"族秦者秦也","src":"《阿房宫赋》","a":"灭族","opts":["灭族","家族","种类","聚结"]},{"w":"弊","s":"弊在赂秦","src":"《六国论》","a":"弊病","opts":["弊病","疲惫","困乏","破旧"]},{"w":"率","s":"六国互丧，率赂秦耶","src":"《六国论》","a":"全都，一概","opts":["全都，一概","率领","轻率","大概"]},{"w":"速","s":"始速祸焉","src":"《六国论》","a":"招致","opts":["招致","快速","加速","迅速"]},{"w":"洎","s":"洎牧以谗诛","src":"《六国论》","a":"及，等到","opts":["及，等到","浸润","自从","到达"]},{"w":"售","s":"久不售","src":"《促织》","a":"卖出，这里指考取","opts":["卖出，这里指考取","出售","实现","买卖"]},{"w":"意","s":"意似良","src":"《促织》","a":"觉得，认为","opts":["觉得，认为","意思","意图","神情"]},{"w":"敏","s":"敏于事而慎于言","src":"《〈论语〉十二章》","a":"勤勉","opts":["勤勉","敏捷","聪明","敏感"]},{"w":"事","s":"敏于事而慎于言","src":"《〈论语〉十二章》","a":"做事","opts":["做事","事情","侍奉","事例"]},{"w":"恶","s":"君子恶居下流","src":"《〈论语〉十二章》","a":"厌恶","opts":["厌恶","罪恶","丑陋","怎么"]},{"w":"致知","s":"致知在格物","src":"《大学之道》","a":"获得知识","opts":["获得知识","专心","极致","送达"]},{"w":"格物","s":"致知在格物","src":"《大学之道》","a":"推究事物的原理","opts":["推究事物的原理","格斗","规范事物","感通万物"]},{"w":"慎其独","s":"故君子必慎其独也","src":"《大学之道》","a":"独处时也谨慎不苟","opts":["独处时也谨慎不苟","独自谨慎行事","慎重独立","慎守孤独"]},{"w":"内交","s":"非所以内交于孺子之父母也","src":"《人皆有不忍人之心》","a":"结交","opts":["结交","内心交往","内部交往","交纳"]},{"w":"要誉","s":"非所以要誉于乡党朋友也","src":"《人皆有不忍人之心》","a":"求取名誉","opts":["求取名誉","邀请","重要","需要"]},{"w":"恶","s":"非恶其声而然也","src":"《人皆有不忍人之心》","a":"厌恶","opts":["厌恶","罪恶","丑陋","怎么"]},{"w":"毂","s":"三十辐共一毂","src":"《〈老子〉四章》","a":"车轮的中心部位","opts":["车轮的中心部位","车辐","车轮","车辕"]},{"w":"埏埴","s":"埏埴以为器","src":"《〈老子〉四章》","a":"揉和黏土","opts":["揉和黏土","挖掘泥土","烧制陶器","涂抹"]},{"w":"自见","s":"自见者不明","src":"《〈老子〉四章》","a":"自我显露","opts":["自我显露","看见自己","自以为是","自我反省"]},{"w":"呺然","s":"非不呺然大也","src":"《五石之瓠》","a":"内中空虚的样子","opts":["内中空虚的样子","巨大","咆哮","轻盈"]},{"w":"龟","s":"宋人有善为不龟手之药者","src":"《五石之瓠》","a":"同「皲」，皮肤冻裂","opts":["同「皲」，皮肤冻裂","龟壳","龟缩","长寿"]},{"w":"鬻","s":"今一朝而鬻技百金","src":"《五石之瓠》","a":"卖","opts":["卖","买","炫耀","租"]},{"w":"当","s":"当察乱何自起","src":"《兼爱》","a":"同「尝」，尝试","opts":["同「尝」，尝试","应当","面对","阻挡"]},{"w":"劝","s":"恶得不禁恶而劝爱","src":"《兼爱》","a":"鼓励","opts":["鼓励","劝说","规劝","劝阻"]},{"w":"属","s":"屈平属草稿未定","src":"《屈原列传》","a":"撰写","opts":["撰写","属于","连接","嘱托"]},{"w":"伐","s":"平伐其功","src":"《屈原列传》","a":"夸耀","opts":["夸耀","讨伐","砍伐","功劳"]},{"w":"疾","s":"屈平疾王听之不聪也","src":"《屈原列传》","a":"痛心","opts":["痛心","疾病","快速","嫉妒"]},{"w":"存","s":"其存君兴国而欲反覆之","src":"《屈原列传》","a":"思念，挂念","opts":["思念，挂念","存在","保存","生存"]},{"w":"遗","s":"置币遗单于","src":"《苏武传》","a":"赠送","opts":["赠送","遗留","遗失","遗漏"]},{"w":"发","s":"方欲发使送武等","src":"《苏武传》","a":"派遣","opts":["派遣","出发","发射","兴起"]},{"w":"当","s":"汉亦留之以相当","src":"《苏武传》","a":"抵押","opts":["抵押","应当","面对","抵挡"]},{"w":"会","s":"会缑王与长水虞常等谋反匈奴中","src":"《苏武传》","a":"适逢，恰巧","opts":["适逢，恰巧","聚会","会面","能够"]},{"w":"畔","s":"畔主背亲","src":"《苏武传》","a":"同「叛」，背叛","opts":["同「叛」，背叛","田边","岸边","陪伴"]},{"w":"致","s":"以致天下之士","src":"《过秦论》","a":"招致，招纳","opts":["招致，招纳","导致","送达","取得"]},{"w":"因","s":"因遗策","src":"《过秦论》","a":"沿袭","opts":["沿袭","因为","于是","原因"]},{"w":"烈","s":"奋六世之余烈","src":"《过秦论》","a":"功业","opts":["功业","猛烈","刚烈","烈火"]},{"w":"收","s":"收天下之兵","src":"《过秦论》","a":"收缴","opts":["收缴","收成","收复","收容"]},{"w":"原","s":"原庄宗之所以得天下","src":"《五代史伶官传序》","a":"推究","opts":["推究","原来","原因","平原"]},{"w":"本","s":"抑本其成败之迹","src":"《五代史伶官传序》","a":"推究","opts":["推究","根本","本来","原本"]},{"w":"迹","s":"抑本其成败之迹","src":"《五代史伶官传序》","a":"事迹，轨迹","opts":["事迹，轨迹","足迹","遗迹","迹象"]},{"w":"抑","s":"抑本其成败之迹","src":"《五代史伶官传序》","a":"或者，还是","opts":["或者，还是","抑制","压抑","而且"]},{"w":"蚩蚩","s":"氓之蚩蚩","src":"《氓》","a":"忠厚的样子","opts":["忠厚的样子","笑嘻嘻","无知","粗鲁"]},{"w":"愆","s":"匪我愆期","src":"《氓》","a":"拖延","opts":["拖延","过失","罪过","违背"]},{"w":"耽","s":"士之耽兮，犹可说也","src":"《氓》","a":"沉溺","opts":["沉溺","耽误","耽搁","拖延"]},{"w":"修姱","s":"余虽好修姱以鞿羁兮","src":"《离骚》","a":"美好","opts":["美好","修长","修饰","修行"]},{"w":"鞿羁","s":"余虽好修姱以鞿羁兮","src":"《离骚》","a":"束缚，约束","opts":["束缚，约束","马缰绳","羁旅","漂泊"]},{"w":"阽","s":"阽余身而危死兮","src":"《离骚》","a":"临近危险","opts":["临近危险","堕落","山崖","高耸"]},{"w":"危","s":"危乎高哉","src":"《蜀道难》","a":"高","opts":["高","危险","危急","端正"]},{"w":"尔","s":"尔来四万八千岁","src":"《蜀道难》","a":"那，从那时以来","opts":["那，从那时以来","你","这样","而已"]},{"w":"但","s":"但见悲鸟号古木","src":"《蜀道难》","a":"只","opts":["只","但是","而且","应当"]},{"w":"险衅","s":"臣以险衅，夙遭闵凶","src":"《陈情表》","a":"艰难祸患","opts":["艰难祸患","险要","危险","挑衅"]},{"w":"祚","s":"门衰祚薄","src":"《陈情表》","a":"福分","opts":["福分","帝位","运气","寿命"]},{"w":"吊","s":"茕茕孑立，形影相吊","src":"《陈情表》","a":"安慰","opts":["安慰","悬挂","吊唁","哀悼"]},{"w":"婴","s":"而刘夙婴疾病","src":"《陈情表》","a":"缠绕","opts":["缠绕","婴儿","触犯","遭受"]},{"w":"薄","s":"但以刘日薄西山","src":"《陈情表》","a":"迫近","opts":["迫近","微薄","轻视","单薄"]},{"w":"胡","s":"田园将芜胡不归","src":"《归去来兮辞》","a":"为什么","opts":["为什么","胡人","胡乱","怎样"]},{"w":"奚","s":"奚惆怅而独悲","src":"《归去来兮辞》","a":"为什么","opts":["为什么","哪里","何时","谁"]},{"w":"役","s":"既自以心为形役","src":"《归去来兮辞》","a":"役使，驱使","opts":["役使，驱使","服役","差役","战役"]},{"w":"业","s":"驼业种树","src":"《种树郭橐驼传》","a":"以……为业","opts":["以……为业","事业","学业","职业"]},{"w":"实","s":"早实以蕃","src":"《种树郭橐驼传》","a":"结果实","opts":["结果实","实际","真实","果实"]},{"w":"字","s":"字而幼孩","src":"《种树郭橐驼传》","a":"养育","opts":["养育","文字","名字","表字"]},{"w":"安","s":"又何以蕃吾生而安吾性耶","src":"《种树郭橐驼传》","a":"使……安定","opts":["使……安定","安稳","怎么","平安"]},{"w":"适","s":"余自齐安舟行适临汝","src":"《石钟山记》","a":"到……去","opts":["到……去","适合","恰好","享有"]},{"w":"始","s":"至唐李渤始访其遗踪","src":"《石钟山记》","a":"才","opts":["才","开始","最初","刚刚"]},{"w":"殆","s":"郦元之所见闻，殆与余同","src":"《石钟山记》","a":"大概","opts":["大概","危险","懈怠","将近"]},{"w":"而","s":"青，取之于蓝，而青于蓝","src":"《劝学》","a":"表转折，却","opts":["表转折，却","表并列","表承接","表修饰"]},{"w":"以","s":"此四君者，皆以客之功","src":"《谏逐客书》","a":"凭借","opts":["凭借","因为","用","来"]},{"w":"于","s":"而青于蓝","src":"《劝学》","a":"比","opts":["比","在","到","从"]},{"w":"之","s":"句读之不知","src":"《师说》","a":"助词，宾语前置的标志","opts":["助词，宾语前置的标志","代词","取消句子独立性","到……去"]},{"w":"其","s":"其皆出于此乎","src":"《师说》","a":"表推测，大概","opts":["表推测，大概","代词，它的","表反问","表祈使"]},{"w":"乃","s":"度我至军中，公乃入","src":"《鸿门宴》","a":"才","opts":["才","于是","竟然","是"]},{"w":"则","s":"位卑则足羞","src":"《师说》","a":"就","opts":["就","却","如果","原来"]},{"w":"所","s":"道之所存，师之所存也","src":"《师说》","a":"所字结构，……的地方","opts":["所字结构，……的地方","处所","被动标志","大约"]},{"w":"兴","s":"积土成山，风雨兴焉","src":"《劝学》","a":"兴起","opts":["兴起","兴盛","兴办","兴致"]},{"w":"焉","s":"积土成山，风雨兴焉","src":"《劝学》","a":"兼词，于此","opts":["兼词，于此","怎么","哪里","语气词"]},{"w":"跂","s":"吾尝跂而望矣","src":"《劝学》","a":"踮起脚后跟","opts":["踮起脚后跟","盼望","攀爬","仰望"]},{"w":"疾","s":"声非加疾也","src":"《劝学》","a":"劲疾","opts":["劲疾","疾病","痛恨","嫉妒"]},{"w":"彰","s":"而闻者彰","src":"《劝学》","a":"清楚","opts":["清楚","表彰","彰显","显赫"]},{"w":"舆马","s":"假舆马者","src":"《劝学》","a":"车马","opts":["车马","车厢","车夫","马匹"]},{"w":"水","s":"非能水也","src":"《劝学》","a":"游泳（名词作动词）","opts":["游泳（名词作动词）","水","河水","水面"]},{"w":"生","s":"君子生非异也","src":"《劝学》","a":"同「性」，天性","opts":["同「性」，天性","生存","生长","产生"]},{"w":"惑","s":"师者，所以传道受业解惑也","src":"《师说》","a":"疑难问题","opts":["疑难问题","迷惑","困惑","诱惑"]},{"w":"受","s":"传道受业解惑也","src":"《师说》","a":"同「授」，传授","opts":["同「授」，传授","接受","承受","遭受"]},{"w":"无","s":"无贵无贱","src":"《师说》","a":"无论，不分","opts":["无论，不分","没有","不要","即使"]},{"w":"出","s":"其出人也远矣","src":"《师说》","a":"超出","opts":["超出","出来","出现","出发"]},{"w":"众人","s":"今之众人","src":"《师说》","a":"一般人","opts":["一般人","许多人","群众","百姓"]},{"w":"小学","s":"小学而大遗","src":"《师说》","a":"小的方面学习","opts":["小的方面学习","小学教育","浅显的学问","初学"]},{"w":"不齿","s":"君子不齿","src":"《师说》","a":"不与同列，看不起","opts":["不与同列，看不起","不齿于人类","不屑","不愿提及"]},{"w":"欤","s":"其可怪也欤","src":"《师说》","a":"语气词，表感叹","opts":["语气词，表感叹","疑问","反问","判断"]},{"w":"望","s":"七月既望","src":"《赤壁赋》","a":"农历十五日","opts":["农历十五日","望见","眺望","期望"]},{"w":"徘徊","s":"徘徊于斗牛之间","src":"《赤壁赋》","a":"明月缓慢移动","opts":["明月缓慢移动","来回走动","犹豫","停留"]},{"w":"斗牛","s":"徘徊于斗牛之间","src":"《赤壁赋》","a":"斗宿和牛宿，都是星宿名","opts":["斗宿和牛宿，都是星宿名","斗牛比赛","牛郎织女","牵牛星"]},{"w":"白露","s":"白露横江","src":"《赤壁赋》","a":"白茫茫的水汽","opts":["白茫茫的水汽","白色的露水","秋天的露水","霜"]},{"w":"纵","s":"纵一苇之所如","src":"《赤壁赋》","a":"任凭","opts":["任凭","放纵","纵横","释放"]},{"w":"如","s":"纵一苇之所如","src":"《赤壁赋》","a":"往","opts":["往","像","如果","如同"]},{"w":"危","s":"正襟危坐","src":"《赤壁赋》","a":"端正","opts":["端正","危险","高","危急"]},{"w":"卒","s":"卒莫消长也","src":"《赤壁赋》","a":"终究","opts":["终究","士兵","死","突然"]},{"w":"曾","s":"曾不能以一瞬","src":"《赤壁赋》","a":"竟，简直","opts":["竟，简直","曾经","增加","重叠"]},{"w":"苍","s":"苍山负雪","src":"《登泰山记》","a":"青黑色","opts":["青黑色","苍白","苍茫","灰白"]},{"w":"负","s":"苍山负雪","src":"《登泰山记》","a":"背","opts":["背","负担","辜负","依仗"]},{"w":"居","s":"半山居雾若带然","src":"《登泰山记》","a":"停留","opts":["停留","居住","处于","占据"]},{"w":"稍","s":"稍见云中白若樗蒱数十立者","src":"《登泰山记》","a":"逐渐","opts":["逐渐","稍微","稍后","略微"]},{"w":"漫","s":"亭东自足下皆云漫","src":"《登泰山记》","a":"弥漫","opts":["弥漫","漫步","漫长","淹没"]},{"w":"摄","s":"摄乎大国之间","src":"《子路、曾皙、冉有、公西华侍坐》","a":"夹处","opts":["夹处","摄取","代理","收敛"]},{"w":"因","s":"因之以饥馑","src":"《子路、曾皙、冉有、公西华侍坐》","a":"接着","opts":["接着","因为","于是","依靠"]},{"w":"俟","s":"以俟君子","src":"《子路、曾皙、冉有、公西华侍坐》","a":"等待","opts":["等待","依靠","伺候","盼望"]},{"w":"撰","s":"异乎三子者之撰","src":"《子路、曾皙、冉有、公西华侍坐》","a":"才能","opts":["才能","撰写","编造","志向"]},{"w":"唯","s":"唯求则非邦也与","src":"《子路、曾皙、冉有、公西华侍坐》","a":"句首语气词","opts":["句首语气词","只有","唯一","希望"]},{"w":"褊小","s":"齐国虽褊小","src":"《齐桓晋文之事》","a":"狭小","opts":["狭小","偏僻","贫瘠","矮小"]},{"w":"就","s":"若无罪而就死地","src":"《齐桓晋文之事》","a":"走向","opts":["走向","成就","完成","立即"]},{"w":"度","s":"度，然后知长短","src":"《齐桓晋文之事》","a":"用尺量","opts":["用尺量","估计","制度","度过"]},{"w":"权","s":"权，然后知轻重","src":"《齐桓晋文之事》","a":"用秤称","opts":["用秤称","权力","权变","权衡"]},{"w":"抑","s":"抑王兴甲兵","src":"《齐桓晋文之事》","a":"难道","opts":["难道","抑制","或者","而且"]},{"w":"构","s":"构怨于诸侯","src":"《齐桓晋文之事》","a":"结怨","opts":["结怨","构造","构成","建造"]},{"w":"莅","s":"莅中国而抚四夷也","src":"《齐桓晋文之事》","a":"统治","opts":["统治","莅临","到达","临近"]},{"w":"道","s":"臣之所好者道也","src":"《庖丁解牛》","a":"天道，自然规律","opts":["天道，自然规律","道路","道理","学说"]},{"w":"遇","s":"臣以神遇而不以目视","src":"《庖丁解牛》","a":"接触","opts":["接触","遇到","待遇","机遇"]},{"w":"郤","s":"批大郤","src":"《庖丁解牛》","a":"同「隙」，空隙","opts":["同「隙」，空隙","退却","缝隙","裂痕"]},{"w":"导","s":"导大窾","src":"《庖丁解牛》","a":"顺着","opts":["顺着","引导","开导","领导"]},{"w":"窾","s":"导大窾","src":"《庖丁解牛》","a":"空处","opts":["空处","款式","空洞","洞穴"]},{"w":"綮","s":"技经肯綮之未尝","src":"《庖丁解牛》","a":"筋骨结合处","opts":["筋骨结合处","关键","疾病","缠绕"]},{"w":"硎","s":"刀刃若新发于硎","src":"《庖丁解牛》","a":"磨刀石","opts":["磨刀石","磨刀","刀刃","石阶"]},{"w":"怵然","s":"怵然为戒","src":"《庖丁解牛》","a":"警惕的样子","opts":["警惕的样子","恐惧","谨慎","突然"]},{"w":"军","s":"晋军函陵","src":"《烛之武退秦师》","a":"驻军","opts":["驻军","军队","军营","将军"]},{"w":"若","s":"若使烛之武见秦君","src":"《烛之武退秦师》","a":"如果","opts":["如果","你","像","这样"]},{"w":"辞","s":"辞曰：臣之壮也","src":"《烛之武退秦师》","a":"推辞","opts":["推辞","告辞","言辞","辞别"]},{"w":"犹","s":"犹不如人","src":"《烛之武退秦师》","a":"尚且","opts":["尚且","犹豫","好像","仍然"]},{"w":"执事","s":"敢以烦执事","src":"《烛之武退秦师》","a":"办事的官吏，这里是对对方的敬称","opts":["办事的官吏，这里是对对方的敬称","做事的人","侍从","官员"]},{"w":"越","s":"越国以鄙远","src":"《烛之武退秦师》","a":"越过","opts":["越过","超越","到","经过"]},{"w":"薄","s":"邻之厚，君之薄也","src":"《烛之武退秦师》","a":"变薄，削弱","opts":["变薄，削弱","微薄","轻视","迫近"]},{"w":"微","s":"微夫人之力不及此","src":"《烛之武退秦师》","a":"没有，如果没有","opts":["没有，如果没有","微小","稍微","微妙"]},{"w":"敝","s":"因人之力而敝之","src":"《烛之武退秦师》","a":"损害","opts":["损害","破旧","疲惫","衰败"]},{"w":"知","s":"失其所与，不知","src":"《烛之武退秦师》","a":"同「智」，明智","opts":["同「智」，明智","知道","知识","了解"]},{"w":"飨","s":"旦日飨士卒","src":"《鸿门宴》","a":"用酒食款待宾客，这里是犒劳","opts":["用酒食款待宾客，这里是犒劳","享用","宴请","招待"]},{"w":"季父","s":"项羽季父也","src":"《鸿门宴》","a":"叔父","opts":["叔父","小叔","季弟","伯父"]},{"w":"素","s":"素善留侯张良","src":"《鸿门宴》","a":"一向，向来","opts":["一向，向来","朴素","白色","素养"]},{"w":"善","s":"素善留侯张良","src":"《鸿门宴》","a":"与……交好","opts":["与……交好","善良","擅长","称赞"]},{"w":"要","s":"张良出，要项伯","src":"《鸿门宴》","a":"同「邀」，邀请","opts":["同「邀」，邀请","要求","重要","需要"]},{"w":"卮","s":"沛公奉卮酒为寿","src":"《鸿门宴》","a":"酒器","opts":["酒器","酒杯","酒壶","酒坛"]},{"w":"秋毫","s":"秋毫不敢有所近","src":"《鸿门宴》","a":"秋天鸟兽身上新长的细毛，比喻细小的东西","opts":["秋天鸟兽身上新长的细毛，比喻细小的东西","秋天的毫毛","秋收","细微之物"]},{"w":"籍","s":"籍吏民，封府库","src":"《鸿门宴》","a":"登记","opts":["登记","书籍","籍贯","户籍"]},{"w":"非常","s":"备他盗之出入与非常也","src":"《鸿门宴》","a":"意外的变故","opts":["意外的变故","非常、很","不同寻常","格外"]},{"w":"让","s":"大礼不辞小让","src":"《鸿门宴》","a":"谦让","opts":["谦让","责备","让给","推辞"]},{"w":"正","s":"就有道而正焉","src":"《〈论语〉十二章》","a":"匡正，端正","opts":["匡正，端正","正确","正好","正直"]},{"w":"齐","s":"见贤思齐焉","src":"《〈论语〉十二章》","a":"看齐，与……一样","opts":["看齐，与……一样","整齐","齐国","齐全"]},{"w":"内","s":"见不贤而内自省也","src":"《〈论语〉十二章》","a":"内心","opts":["内心","里面","内部","接纳"]},{"w":"恕","s":"其恕乎","src":"《〈论语〉十二章》","a":"推己及人","opts":["推己及人","宽恕","原谅","饶恕"]},{"w":"弘","s":"士不可以不弘毅","src":"《〈论语〉十二章》","a":"志向远大，意志坚强","opts":["志向远大，意志坚强","弘扬","宽广","宏大"]},{"w":"厌然","s":"见君子而后厌然","src":"《大学之道》","a":"掩盖、掩藏的样子","opts":["掩盖、掩藏的样子","厌恶","满足","安静"]},{"w":"诚","s":"欲诚其意者","src":"《大学之道》","a":"使……真诚","opts":["使……真诚","诚心","如果","诚实"]},{"w":"闲居","s":"小人闲居为不善","src":"《大学之道》","a":"独处","opts":["独处","闲住","空闲","隐居"]},{"w":"掩","s":"掩其不善","src":"《大学之道》","a":"掩盖","opts":["掩盖","掩护","掩饰","遮蔽"]},{"w":"恻隐","s":"恻隐之心，仁之端也","src":"《人皆有不忍人之心》","a":"同情，怜悯","opts":["同情，怜悯","悲伤","忧愁","悲痛"]},{"w":"端","s":"仁之端也","src":"《人皆有不忍人之心》","a":"发端，开端","opts":["发端，开端","端正","末端","顶端"]},{"w":"辞让","s":"辞让之心，礼之端也","src":"《人皆有不忍人之心》","a":"谦逊推让","opts":["谦逊推让","推辞","辞别","让给"]},{"w":"贼","s":"贼其君者也","src":"《人皆有不忍人之心》","a":"伤害","opts":["伤害","盗贼","贼人","偷窃"]},{"w":"户牖","s":"凿户牖以为室","src":"《〈老子〉四章》","a":"门窗","opts":["门窗","门框","窗户","房屋"]},{"w":"自伐","s":"自伐者无功","src":"《〈老子〉四章》","a":"自我夸耀","opts":["自我夸耀","自我讨伐","自我批评","自我炫耀"]},{"w":"瓠","s":"魏王贻我大瓠之种","src":"《五石之瓠》","a":"葫芦","opts":["葫芦","瓜","瓢","果实"]},{"w":"洴澼絖","s":"洴澼絖","src":"《五石之瓠》","a":"在水中漂洗丝絮","opts":["在水中漂洗丝絮","漂洗衣物","游泳","洗涤"]},{"w":"窃","s":"窃其桃李","src":"《兼爱》","a":"偷窃","opts":["偷窃","私自","窃取","暗中"]},{"w":"亏","s":"亏父而自利","src":"《兼爱》","a":"损害","opts":["损害","亏损","欠缺","减少"]},{"w":"攻","s":"故攻异国以利其国","src":"《兼爱》","a":"攻伐","opts":["攻伐","攻击","批评","攻打"]},{"w":"短","s":"短屈原于顷襄王","src":"《屈原列传》","a":"诋毁，说坏话","opts":["诋毁，说坏话","短小","缺点","短缺"]},{"w":"迁","s":"顷襄王怒而迁之","src":"《屈原列传》","a":"放逐，流放","opts":["放逐，流放","迁移","调动","升迁"]},{"w":"濯淖","s":"濯淖污泥之中","src":"《屈原列传》","a":"污浊","opts":["污浊","洗涤","泥沼","浑浊"]},{"w":"蝉蜕","s":"蝉蜕于浊秽","src":"《屈原列传》","a":"像蝉脱壳一样","opts":["像蝉脱壳一样","蝉的壳","蜕变","解脱"]},{"w":"皭然","s":"皭然泥而不滓者也","src":"《屈原列传》","a":"洁白的样子","opts":["洁白的样子","明亮","干净","清澈"]},{"w":"廪","s":"廪食不至","src":"《苏武传》","a":"官府供给的粮食","opts":["官府供给的粮食","粮仓","米","俸禄"]},{"w":"毕","s":"请毕今日之欢","src":"《苏武传》","a":"结束","opts":["结束","完毕","全部","究竟"]},{"w":"决","s":"与武决去","src":"《苏武传》","a":"同「诀」，辞别","opts":["同「诀」，辞别","决定","决断","决战"]},{"w":"杖","s":"杖汉节牧羊","src":"《苏武传》","a":"拄着","opts":["拄着","拐杖","棍棒","持杖"]},{"w":"殊俗","s":"余威震于殊俗","src":"《过秦论》","a":"不同的风俗，指边远地区","opts":["不同的风俗，指边远地区","特殊风俗","异族","远方"]},{"w":"黔首","s":"以愚黔首","src":"《过秦论》","a":"百姓","opts":["百姓","黑头","平民","奴隶"]},{"w":"隳","s":"隳名城","src":"《过秦论》","a":"毁坏","opts":["毁坏","堕落","拆除","摧毁"]},{"w":"氓隶","s":"氓隶之人","src":"《过秦论》","a":"下层百姓","opts":["下层百姓","奴隶","隶书","仆役"]},{"w":"中人","s":"才能不及中人","src":"《过秦论》","a":"平常的人","opts":["平常的人","中间的人","宦官","普通人"]},{"w":"揭","s":"揭竿为旗","src":"《过秦论》","a":"举","opts":["举","揭开","揭露","张贴"]},{"w":"山东","s":"山东豪俊遂并起","src":"《过秦论》","a":"崤山以东","opts":["崤山以东","山东省","太行山以东","东方"]},{"w":"序","s":"序八州而朝同列","src":"《过秦论》","a":"安置使有序","opts":["安置使有序","次序","序言","排列"]},{"w":"亡","s":"秦无亡矢遗镞之费","src":"《过秦论》","a":"丢失","opts":["丢失","死亡","逃亡","灭亡"]},{"w":"盛","s":"盛衰之理","src":"《五代史伶官传序》","a":"兴盛","opts":["兴盛","盛大","丰盛","茂盛"]},{"w":"忽微","s":"祸患常积于忽微","src":"《五代史伶官传序》","a":"极微小的事","opts":["极微小的事","忽然","疏忽","忽视"]},{"w":"逸豫","s":"逸豫可以亡身","src":"《五代史伶官传序》","a":"安逸享乐","opts":["安逸享乐","犹豫","忧患","奔跑"]},{"w":"积","s":"祸患常积于忽微","src":"《五代史伶官传序》","a":"积累","opts":["积累","堆积","积蓄","积聚"]},{"w":"系","s":"系燕父子以组","src":"《五代史伶官传序》","a":"捆绑","opts":["捆绑","系带","联系","系统"]},{"w":"组","s":"系燕父子以组","src":"《五代史伶官传序》","a":"丝带，这里指绳索","opts":["丝带，这里指绳索","组织","组合","编织"]},{"w":"说","s":"犹可说也","src":"《氓》","a":"同「脱」，解脱","opts":["同「脱」，解脱","说话","解说","劝说"]},{"w":"陨","s":"桑之落矣，其黄而陨","src":"《氓》","a":"坠落","opts":["坠落","陨石","凋谢","丧失"]},{"w":"徂","s":"自我徂尔","src":"《氓》","a":"往","opts":["往","往昔","返回","死亡"]},{"w":"爽","s":"女也不爽","src":"《氓》","a":"差错","opts":["差错","爽快","清爽","失误"]},{"w":"罔极","s":"士也罔极","src":"《氓》","a":"没有定准","opts":["没有定准","无极","无限","没有穷尽"]},{"w":"晏晏","s":"言笑晏晏","src":"《氓》","a":"欢乐的样子","opts":["欢乐的样子","安静","温柔","和悦"]},{"w":"旦旦","s":"信誓旦旦","src":"《氓》","a":"诚恳的样子","opts":["诚恳的样子","每天","早晨","明白"]},{"w":"顑颔","s":"长顑颔亦何伤","src":"《离骚》","a":"因饥饿而面黄肌瘦","opts":["因饥饿而面黄肌瘦","忧愁","羞愧","肥胖"]},{"w":"芰荷","s":"制芰荷以为衣兮","src":"《离骚》","a":"菱叶与荷叶","opts":["菱叶与荷叶","荷花","菱角","水草"]},{"w":"陆离","s":"斑陆离其上下","src":"《离骚》","a":"色彩繁杂","opts":["色彩繁杂","陆路","离别","分散"]},{"w":"昭质","s":"唯昭质其犹未亏","src":"《离骚》","a":"光明纯洁的本质","opts":["光明纯洁的本质","品质","外表","名声"]},{"w":"钩连","s":"天梯石栈相钩连","src":"《蜀道难》","a":"相连","opts":["相连","勾连","连接","衔接"]},{"w":"膺","s":"以手抚膺坐长叹","src":"《蜀道难》","a":"胸口","opts":["胸口","肩膀","腹部","喉咙"]},{"w":"巉岩","s":"畏途巉岩不可攀","src":"《蜀道难》","a":"险峻的山岩","opts":["险峻的山岩","高峻","陡峭","山崖"]},{"w":"喧豗","s":"飞湍瀑流争喧豗","src":"《蜀道难》","a":"喧闹声","opts":["喧闹声","轰鸣","喧哗","水声"]},{"w":"砯","s":"砯崖转石万壑雷","src":"《蜀道难》","a":"水冲击石壁发出的响声","opts":["水冲击石壁发出的响声","撞击","冲刷","雷声"]},{"w":"胡为","s":"胡为乎来哉","src":"《蜀道难》","a":"为什么","opts":["为什么","胡人","胡乱","怎样"]},{"w":"察","s":"前太守臣逵察臣孝廉","src":"《陈情表》","a":"考察和推举","opts":["考察和推举","观察","明察","审问"]},{"w":"举","s":"后刺史臣荣举臣秀才","src":"《陈情表》","a":"推举","opts":["推举","举起","全部","举办"]},{"w":"除","s":"除臣洗马","src":"《陈情表》","a":"授予官职","opts":["授予官职","废除","清除","除去"]},{"w":"区区","s":"区区不能废远","src":"《陈情表》","a":"自己的私情","opts":["自己的私情","微小","少","愚拙"]},{"w":"结草","s":"死当结草","src":"《陈情表》","a":"报恩","opts":["报恩","结绳","衔环","立誓"]},{"w":"听","s":"听臣微志","src":"《陈情表》","a":"听任，允许","opts":["听任，允许","听见","听从","听闻"]},{"w":"谏","s":"悟已往之不谏","src":"《归去来兮辞》","a":"挽回","opts":["挽回","劝谏","规劝","进谏"]},{"w":"追","s":"知来者之可追","src":"《归去来兮辞》","a":"补救","opts":["补救","追赶","追随","追求"]},{"w":"眄","s":"眄庭柯以怡颜","src":"《归去来兮辞》","a":"看","opts":["看","斜视","盼望","眺望"]},{"w":"审","s":"审容膝之易安","src":"《归去来兮辞》","a":"明白，知道","opts":["明白，知道","审查","审视","详细"]},{"w":"策","s":"策扶老以流憩","src":"《归去来兮辞》","a":"拄着","opts":["拄着","鞭策","策略","策划"]},{"w":"矫","s":"时矫首而遐观","src":"《归去来兮辞》","a":"举，抬起","opts":["举，抬起","矫正","纠正","矫健"]},{"w":"岫","s":"云无心以出岫","src":"《归去来兮辞》","a":"山穴，这里指山峰","opts":["山穴，这里指山峰","山洞","山谷","山崖"]},{"w":"委","s":"曷不委心任去留","src":"《归去来兮辞》","a":"顺从，随从","opts":["顺从，随从","委托","委屈","委派"]},{"w":"遑遑","s":"胡为乎遑遑欲何之","src":"《归去来兮辞》","a":"心神不定的样子","opts":["心神不定的样子","匆忙","慌张","急切"]},{"w":"蕃","s":"蕃吾生","src":"《种树郭橐驼传》","a":"使……繁衍","opts":["使……繁衍","茂盛","繁殖","繁多"]},{"w":"顾","s":"去不复顾","src":"《种树郭橐驼传》","a":"回头看","opts":["回头看","照顾","顾念","反而"]},{"w":"莳","s":"其莳也若子","src":"《种树郭橐驼传》","a":"种植","opts":["种植","移栽","栽培","栽种"]},{"w":"辍","s":"辍飧饔以劳吏者","src":"《种树郭橐驼传》","a":"停止","opts":["停止","中断","辍学","放下"]},{"w":"飧饔","s":"辍飧饔以劳吏者","src":"《种树郭橐驼传》","a":"晚饭和早饭","opts":["晚饭和早饭","饭食","饮食","干粮"]},{"w":"勖","s":"勖尔植","src":"《种树郭橐驼传》","a":"勉励","opts":["勉励","督促","告诫","劝告"]},{"w":"函胡","s":"南声函胡","src":"《石钟山记》","a":"同「含糊」，模糊不清","opts":["同「含糊」，模糊不清","含糊其辞","深厚","浑厚"]},{"w":"莫","s":"至莫夜月明","src":"《石钟山记》","a":"同「暮」，晚上","opts":["同「暮」，晚上","不要","没有","不"]},{"w":"搏","s":"水石相搏","src":"《石钟山记》","a":"撞击","opts":["撞击","搏斗","拍打","搏击"]},{"w":"陋","s":"陋者乃以斧斤考击而求之","src":"《石钟山记》","a":"浅陋","opts":["浅陋","简陋","丑陋","粗陋"]},{"w":"考","s":"以斧斤考击而求之","src":"《石钟山记》","a":"敲击","opts":["敲击","考察","考试","考究"]},{"w":"所以","s":"师者，所以传道受业解惑也","src":"《师说》","a":"用来……的","opts":["用来……的","因此","原因","为什么"]},{"w":"是以","s":"是以区区不能废远","src":"《陈情表》","a":"因此","opts":["因此","所以","于是","因为"]},{"w":"是故","s":"是故弟子不必不如师","src":"《师说》","a":"因此","opts":["因此","所以","于是","因为"]},{"w":"得无","s":"得无教我猎虫所耶","src":"《促织》","a":"莫非，恐怕","opts":["莫非，恐怕","没有","不能","难道"]},{"w":"奈何","s":"为之奈何","src":"《鸿门宴》","a":"怎么办","opts":["怎么办","为什么","如何","无奈"]},{"w":"若夫","s":"若夫淫雨霏霏","src":"《岳阳楼记》","a":"像那，用在一段话开头，引起下文","opts":["像那，用在一段话开头，引起下文","如果","假如","虽然"]},{"w":"至若","s":"至若春和景明","src":"《岳阳楼记》","a":"至于，用在一段话开头，引起下文","opts":["至于，用在一段话开头，引起下文","如果","像","假如"]},{"w":"嗟乎","s":"嗟乎！师道之不传也久矣","src":"《师说》","a":"叹词，唉","opts":["叹词，唉","喂","啊","呼唤"]},{"w":"夫","s":"夫战，勇气也","src":"《曹刿论战》","a":"句首发语词","opts":["句首发语词","丈夫","那","成年男子"]},{"w":"盖","s":"盖将自其变者而观之","src":"《赤壁赋》","a":"表假设，如果","opts":["表假设，如果","大概","遮盖","因为"]},{"w":"或","s":"或得日，或否","src":"《登泰山记》","a":"有的","opts":["有的","或者","有人","有时"]},{"w":"以","s":"以地事秦","src":"《六国论》","a":"用","opts":["用","因为","凭借","来"]},{"w":"因","s":"因利乘便","src":"《过秦论》","a":"趁着","opts":["趁着","因为","于是","原因"]},{"w":"于","s":"青，取之于蓝","src":"《劝学》","a":"从","opts":["从","在","到","比"]},{"w":"乎","s":"浩浩乎如冯虚御风","src":"《赤壁赋》","a":"形容词词尾，……的样子","opts":["形容词词尾，……的样子","吗","于","啊"]},{"w":"之","s":"蚓无爪牙之利","src":"《劝学》","a":"定语后置的标志","opts":["定语后置的标志","代词","取消句子独立性","到……去"]},{"w":"者","s":"客有吹洞箫者","src":"《赤壁赋》","a":"定语后置的标志","opts":["定语后置的标志","……的人","表停顿","……的原因"]},{"w":"而","s":"吾尝跂而望矣","src":"《劝学》","a":"表修饰","opts":["表修饰","表并列","表承接","表转折"]},{"w":"且","s":"且夫水之积也不厚","src":"《赤壁赋》","a":"而且，表递进","opts":["而且，表递进","将要","暂且","尚且"]},{"w":"为","s":"为国者无使为积威之所劫哉","src":"《六国论》","a":"治理","opts":["治理","成为","因为","被"]},{"w":"则","s":"则递三世可至万世而为君","src":"《阿房宫赋》","a":"那么，就","opts":["那么，就","却","如果","原来"]},{"w":"乃","s":"乃使蒙恬北筑长城而守藩篱","src":"《过秦论》","a":"于是","opts":["于是","才","竟然","你"]},{"w":"焉","s":"盘盘焉，囷囷焉","src":"《阿房宫赋》","a":"形容词词尾，……的样子","opts":["形容词词尾，……的样子","于此","怎么","语气词"]}];
+const LEVEL_NAME = "高中版";
+const TOTAL_ROUNDS = 12;
+const TIME_LIMIT = 10;
+const BOY_KEYS = { a: 0, s: 1, d: 2, f: 3 };
+const GIRL_KEYS = { j: 0, k: 1, l: 2, ";": 3 };
+
+const $ = id => document.getElementById(id);
+
+const state = {
+  queue: [], idx: 0,
+  score: { boy: 0, girl: 0 },
+  combo: { boy: 0, girl: 0 },
+  best: { boy: 0, girl: 0 },
+  q: null, order: { boy: [], girl: [] },
+  locked: { boy: false, girl: false },
+  answered: false, over: false,
+  timerId: null, left: TIME_LIMIT
+};
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("show", s.id === id));
+}
+
+/* 抽题：一局 12 题不重复 */
+function pickQueue() {
+  const pool = DATA.map((q, i) => i);
+  return shuffle(pool).slice(0, Math.min(TOTAL_ROUNDS, pool.length));
+}
+
+function buildProgress() {
+  const el = $("progress");
+  el.innerHTML = "";
+  for (let i = 0; i < TOTAL_ROUNDS; i++) {
+    const s = document.createElement("i");
+    el.appendChild(s);
+  }
+}
+
+function paintProgress() {
+  [...$("progress").children].forEach((s, i) => {
+    s.className = i < state.idx ? "done" : i === state.idx ? "now" : "";
+  });
+}
+
+function renderQuestion() {
+  const q = state.q;
+  state.locked = { boy: false, girl: false };
+  state.answered = false;
+  state.left = TIME_LIMIT;
+
+  $("qtag").textContent = `题目 ${state.idx + 1}`;
+  $("round-num").textContent = `${state.idx + 1} / ${TOTAL_ROUNDS}`;
+  const at = q.s.indexOf(q.w);
+  $("sentence").innerHTML =
+    (at >= 0
+      ? q.s.slice(0, at) + `<span class="hl">${q.w}</span>` + q.s.slice(at + q.w.length)
+      : q.s);
+  $("src").textContent = `——${q.src}`;
+
+  // 两组独立打乱
+  const base = [0, 1, 2, 3];
+  state.order.boy = shuffle(base.slice());
+  state.order.girl = shuffle(base.slice());
+
+  for (const team of ["boy", "girl"]) {
+    const box = $(`opts-${team}`);
+    box.innerHTML = "";
+    const letters = ["A", "B", "C", "D"];
+    state.order[team].forEach((optIdx, pos) => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.dataset.pos = pos;
+      b.innerHTML = `<span class="k">${letters[pos]}</span><span>${q.opts[optIdx]}</span>`;
+      b.addEventListener("click", () => answer(team, pos));
+      box.appendChild(b);
+    });
+    $(`status-${team}`).className = "status";
+    $(`status-${team}`).textContent = "等待抢答";
+    $(`combo-${team}`).classList.toggle("hot", state.combo[team] >= 2);
+  }
+
+  $("timer").classList.remove("low");
+  $("timer").firstElementChild.style.width = "100%";
+  paintProgress();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(state.timerId);
+  const t0 = Date.now();
+  state.timerId = setInterval(() => {
+    const used = (Date.now() - t0) / 1000;
+    const left = Math.max(0, TIME_LIMIT - used);
+    state.left = left;
+    $("timer").firstElementChild.style.width = (left / TIME_LIMIT * 100) + "%";
+    $("timer").classList.toggle("low", left <= 3);
+    if (left <= 0) {
+      clearInterval(state.timerId);
+      onTimeout();
+    }
+  }, 60);
+}
+
+function optText(team, pos) {
+  return state.q.opts[state.order[team][pos]];
+}
+
+function markOption(team, pos, cls) {
+  const b = $(`opts-${team}`).children[pos];
+  if (b) b.classList.add(cls);
+}
+
+function revealAnswer() {
+  for (const team of ["boy", "girl"]) {
+    const pos = state.order[team].indexOf(state.q.opts.indexOf(state.q.a));
+    if (pos >= 0) markOption(team, pos, "right");
+  }
+}
+
+function setStatus(team, text, cls) {
+  const el = $(`status-${team}`);
+  el.className = "status" + (cls ? " " + cls : "");
+  el.textContent = text;
+}
+
+function answer(team, pos) {
+  if (state.over || state.answered || state.locked[team]) return;
+  const right = optText(team, pos) === state.q.a;
+
+  if (right) {
+    state.answered = true;
+    clearInterval(state.timerId);
+    state.combo[team]++;
+    state.best[team] = Math.max(state.best[team], state.combo[team]);
+    const bonus = state.combo[team] >= 2 ? Math.min(20, (state.combo[team] - 1) * 5) : 0;
+    state.score[team] += 10 + bonus;
+    $(`score-${team}`).textContent = state.score[team];
+    $(`combo-${team}`).textContent = `连击 ${state.combo[team]}`;
+    $(`combo-${team}`).classList.toggle("hot", state.combo[team] >= 2);
+
+    markOption(team, pos, "right");
+    setStatus(team, bonus > 0 ? `抢答成功 +10 连击 +${bonus}` : "抢答成功 +10", "ok");
+
+    const other = team === "boy" ? "girl" : "boy";
+    state.locked[other] = true;
+    state.combo[other] = 0;
+    $(`combo-${other}`).textContent = "连击 0";
+    $(`combo-${other}`).classList.remove("hot");
+    [...$(`opts-${other}`).children].forEach(b => { b.disabled = true; b.classList.add("dim"); });
+    setStatus(other, "对方抢先答对了", "no");
+    revealAnswer();
+    setTimeout(nextQuestion, 1300);
+  } else {
+    state.locked[team] = true;
+    state.combo[team] = 0;
+    $(`combo-${team}`).textContent = "连击 0";
+    $(`combo-${team}`).classList.remove("hot");
+    markOption(team, pos, "wrong");
+    $(`opts-${team}`).children[pos].disabled = true;
+    setStatus(team, "答错了，本题锁定", "no");
+
+    if (state.locked.boy && state.locked.girl) {
+      state.answered = true;
+      clearInterval(state.timerId);
+      revealAnswer();
+      setTimeout(nextQuestion, 1200);
+    }
+  }
+}
+
+function onTimeout() {
+  if (state.answered) return;
+  state.answered = true;
+  state.combo.boy = 0;
+  state.combo.girl = 0;
+  $("combo-boy").textContent = "连击 0";
+  $("combo-girl").textContent = "连击 0";
+  setStatus("boy", "时间到", "no");
+  setStatus("girl", "时间到", "no");
+  revealAnswer();
+  setTimeout(nextQuestion, 1200);
+}
+
+function nextQuestion() {
+  state.idx++;
+  if (state.idx >= TOTAL_ROUNDS || state.idx >= state.queue.length) {
+    endGame();
+    return;
+  }
+  state.q = DATA[state.queue[state.idx]];
+  renderQuestion();
+}
+
+function endGame() {
+  state.over = true;
+  clearInterval(state.timerId);
+  const b = state.score.boy, g = state.score.girl;
+  $("end-boy").textContent = b;
+  $("end-girl").textContent = g;
+  $("best-boy").textContent = `最高连击 ${state.best.boy}`;
+  $("best-girl").textContent = `最高连击 ${state.best.girl}`;
+  const t = $("win-title");
+  if (b > g) { t.textContent = "🐣 男生组获胜！"; t.className = "win-title blue"; $("end-egg").textContent = "🏆"; }
+  else if (g > b) { t.textContent = "🐥 女生组获胜！"; t.className = "win-title red"; $("end-egg").textContent = "🏆"; }
+  else { t.textContent = "势均力敌，平局！"; t.className = "win-title tie"; $("end-egg").textContent = "🤝"; }
+  show("screen-end");
+}
+
+function startGame() {
+  state.idx = 0;
+  state.score = { boy: 0, girl: 0 };
+  state.combo = { boy: 0, girl: 0 };
+  state.best = { boy: 0, girl: 0 };
+  state.over = false;
+  state.queue = pickQueue();
+  $("score-boy").textContent = "0";
+  $("score-girl").textContent = "0";
+  $("combo-boy").textContent = "连击 0";
+  $("combo-girl").textContent = "连击 0";
+  buildProgress();
+  state.q = DATA[state.queue[0]];
+  show("screen-play");
+  renderQuestion();
+}
+
+document.addEventListener("keydown", e => {
+  if (state.over || !$("screen-play").classList.contains("show")) return;
+  const k = e.key.toLowerCase();
+  if (k in BOY_KEYS) { e.preventDefault(); answer("boy", BOY_KEYS[k]); }
+  else if (k in GIRL_KEYS) { e.preventDefault(); answer("girl", GIRL_KEYS[k]); }
+});
+
+$("btn-start").addEventListener("click", startGame);
+$("btn-again").addEventListener("click", () => { show("screen-start"); startGame(); });
+
+/* 初始化文案 */
+$("lv-label").textContent = LEVEL_NAME;
+$("lv-count").textContent = DATA.length;
+$("lv-count2").textContent = DATA.length;
+$("lv-scope").textContent = LEVEL_NAME === "初中版" ? "部编版七至九年级" : "高中必修与选择性必修";
+</script>
+</body>
+</html>

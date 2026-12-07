@@ -58,7 +58,7 @@
 
   /* ---------- meta ---------- */
   .meta{
-    display:flex;align-items:center;justify-content:center;gap:8px;
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 6px;
     padding:12px 0 4px; font-size:12px; color:var(--muted); letter-spacing:.05em; min-height:34px;
   }
   .tag{
@@ -573,7 +573,11 @@ function renderMeta() {
   html += state.done
     ? `<span class="tag hot">${state.win ? "已猜中" : "已揭晓"}</span>`
     : `<span class="tag">剩 ${left} 次</span>`;
-  html += `<a class="tag" href="index.html" title="严老师诗词名句猜猜看">诗词版 →</a>`;
+  html += `<a class="tag" href="index.html" title="严老师诗词名句猜猜看·初中版">诗词初中 →</a>` +
+    `<a class="tag" href="gaokao.html" title="严老师诗词名句猜猜看·高中版">诗词高中 →</a>` +
+    `<a class="tag" href="wenyan-junior.html" title="文言实词虚词大作战·初中版">文言初中 →</a>` +
+    `<a class="tag" href="wenyan-senior.html" title="文言实词虚词大作战·高中版">文言高中 →</a>` +
+    `<a class="tag" href="ace6.html" title="逆转裁判6 流程攻略">逆转6攻略 →</a>`;
   $("meta").innerHTML = html;
   $("seg").addEventListener("click", e => {
     const b = e.target.closest("button[data-diff]");
