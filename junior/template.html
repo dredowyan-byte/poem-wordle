@@ -169,6 +169,7 @@
     max-width:420px;width:100%;padding:22px;box-shadow:var(--shadow);max-height:82dvh;overflow:auto;
     animation:rise .28s ease both;
   }
+  .modal .btn.sticky{position:sticky;bottom:-22px;margin-top:8px;box-shadow:0 -10px 14px var(--panel)}
   .modal h2{font-family:var(--tile-font);font-size:18px;margin:0 0 14px;letter-spacing:.08em}
   .modal p,.modal li{font-size:13px;line-height:1.85;color:color-mix(in srgb,var(--ink) 82%,transparent);margin:0 0 10px}
   .modal ul{padding-left:18px;margin:0 0 12px}
@@ -314,8 +315,8 @@
       <span class="cap">灰：句中无此字</span>
     </div>
     <p style="margin-top:6px">题目 80% 出自初中课本（七上—九下），20% 出自课外名句。字可点选，也可用输入法直接打字。每次打开随机一题，最近玩过的 24 句不会重复；想玩当天固定的题目，在网址后加 #daily。</p>
-    <p style="margin-top:2px">同类游戏：<a class="poem-link" href="chengyu.html">严老师的成语猜猜看 ↗</a><br>严老师的文言文词语大挑战：<a class="poem-link" href="wenyan-junior.html">初中版 ↗</a> · <a class="poem-link" href="wenyan-senior.html">高中版 ↗</a></p>
-    <button class="btn primary" id="help-close" style="width:100%;margin-top:6px">开始</button>
+    <p style="margin-top:2px">同类游戏：<a class="poem-link" href="chengyu.html">严老师的成语猜猜看 ↗</a><br>严老师的文言文词语大挑战：<a class="poem-link" href="wenyan-junior.html">初中版 ↗</a> · <a class="poem-link" href="wenyan-senior.html">高中版 ↗</a><br>友情链接：<a class="poem-link" href="ace6.html">《逆转裁判6》流程攻略 ↗</a></p>
+    <button class="btn primary sticky" id="help-close" style="width:100%;margin-top:6px">开始</button>
   </div>
 </div>
 
@@ -532,8 +533,7 @@ function renderMeta() {
   else html += `<span class="tag hot">${state.win ? "已猜中" : "已揭晓"}</span>`;
   html += `<a class="tag" href="gaokao.html" title="高中版 · 高考必背 60 篇">高中版 →</a>` +
     `<a class="tag" href="chengyu.html" title="严老师的成语猜猜看">成语 →</a>` +
-    `<a class="tag" href="wenyan-junior.html" title="严老师的文言文词语大挑战·初中版">文言 →</a>` +
-    `<a class="tag" href="ace6.html" title="逆转裁判6 流程攻略">逆转6攻略 →</a>`;
+    `<a class="tag" href="wenyan-junior.html" title="严老师的文言文词语大挑战·初中版">文言 →</a>`;
   $("meta").innerHTML = html;
 }
 
