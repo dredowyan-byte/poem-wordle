@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>严老师的高中文言文知识点大作战</title>
+<style>
+  :root{
+    --blue:#3aa6f2; --blue-d:#2b8fd6; --blue-soft:#eaf5ff; --blue-line:#b6ddfa;
+    --red:#f0506e; --red-d:#dc3557; --red-soft:#fff0f3; --red-line:#f9bdca;
+    --gold:#f6c945; --orange:#f0903a; --ink:#2f2a3d; --muted:#7a7390;
+    --card:#ffffff; --line:#e7e1f2;
+    --ui:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    --round:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0; color:var(--ink); font-family:var(--ui);
+    background:
+      radial-gradient(60% 45% at 12% 8%, rgba(255,214,232,.75), transparent 70%),
+      radial-gradient(55% 40% at 88% 14%, rgba(206,231,255,.85), transparent 72%),
+      radial-gradient(70% 50% at 50% 100%, rgba(226,214,255,.75), transparent 70%),
+      linear-gradient(150deg,#f7f1fd 0%,#f3f0ff 45%,#eef5ff 100%);
+    background-attachment:fixed;
+    display:flex; justify-content:center;
+    overflow-x:hidden;
+  }
+  .app{width:100%; max-width:1180px; min-height:100dvh; padding:14px 16px calc(16px + env(safe-area-inset-bottom)); display:flex; flex-direction:column}
+  .screen{display:none; flex:1; flex-direction:column; min-height:0}
+  .screen.show{display:flex}
+
+  /* ============ 首页：选课文 ============ */
+  #screen-home{align-items:center; gap:10px; padding:3vh 0 2vh}
+  .egg-big{font-size:56px; line-height:1; filter:drop-shadow(0 10px 18px rgba(180,150,220,.35)); animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+  .title{
+    font-family:var(--round); font-size:clamp(17px,5.6vw,34px); font-weight:800; letter-spacing:0; margin:0;
+    text-align:center; white-space:nowrap;
+    background:linear-gradient(96deg,#6fc3f7 0%,#8f7ff0 38%,#f07ab0 68%,#f6b24a 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .subtitle{font-size:clamp(12px,1.6vw,14px); color:var(--muted); letter-spacing:.14em; margin:2px 0 0; text-align:center}
+  .pick-hint{font-size:12.5px; color:#7a6fb0; letter-spacing:.08em; margin:6px 0 0; text-align:center}
+  .topic-grid{
+    width:100%; margin-top:6px; display:grid; gap:9px;
+    grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
+  }
+  .topic{
+    position:relative; border:1.5px solid rgba(214,206,238,.9); background:rgba(255,255,255,.9);
+    border-radius:14px; padding:11px 12px 10px; cursor:pointer; text-align:left; min-height:62px; justify-content:center;
+    display:flex; flex-direction:column; gap:3px; min-width:0;
+    box-shadow:0 5px 14px rgba(150,140,200,.1); transition:transform .1s, box-shadow .18s, border-color .18s;
+    font-family:var(--ui);
+  }
+  .topic:hover{border-color:#b8a9e8; box-shadow:0 8px 20px rgba(150,140,200,.18); transform:translateY(-1px)}
+  .topic:active{transform:scale(.985)}
+  .topic .t-name{
+    font-family:var(--round); font-size:14.5px; font-weight:800; color:#3d3550; letter-spacing:.02em;
+    line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+    padding-right:38px;
+  }
+  .topic .t-meta{font-size:10.5px; color:#9a91ad; letter-spacing:.02em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .topic .t-badge{
+    position:absolute; top:9px; right:9px; font-size:9.5px; font-weight:700; letter-spacing:.02em;
+    color:#8a6d12; background:linear-gradient(180deg,#ffe9a3,#ffd76e); border-radius:999px; padding:1px 7px;
+  }
+  .topic.done{border-color:#9dd3b0; background:rgba(240,255,246,.95)}
+  .topic.done .t-badge{color:#2f8b57; background:linear-gradient(180deg,#d8f4e3,#b6e8c9)}
+
+  .rules{
+    margin-top:10px; width:min(100%,640px); text-align:left; background:rgba(255,255,255,.82);
+    border:1px solid rgba(255,255,255,.9); border-radius:16px; padding:12px 16px;
+    box-shadow:0 12px 28px rgba(150,130,200,.12);
+  }
+  .rules summary{cursor:pointer; font-size:13px; font-weight:700; letter-spacing:.08em; color:#7a5bd0; list-style:none}
+  .rules summary::-webkit-details-marker{display:none}
+  .rules summary::before{content:"▸ "; transition:.2s}
+  .rules[open] summary::before{content:"▾ "}
+  .rules ul{margin:8px 0 0; padding-left:18px; font-size:12.5px; line-height:1.9; color:#5f5878}
+  .rules b{color:#e0552f}
+  .rules kbd{
+    display:inline-block; min-width:20px; padding:1px 5px; margin:0 1px; border-radius:5px;
+    background:#fff; border:1px solid #d9d2ea; box-shadow:0 1px 0 #d9d2ea;
+    font-family:var(--ui); font-size:11px; color:#5a5273;
+  }
+  .links{margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; font-size:12px}
+  .links a{color:#7a6fb0; text-decoration:none; padding:6px 13px; border-radius:999px; background:rgba(255,255,255,.7); border:1px solid rgba(200,190,230,.7); transition:.15s}
+  .links a:hover{background:#fff; color:#5a4bb0}
+
+  /* ============ 对战页 ============ */
+  #screen-play{gap:10px}
+  .hud{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; padding-top:2px}
+  .team{
+    display:flex; align-items:center; gap:10px; padding:8px 14px; border-radius:16px; color:#fff;
+    box-shadow:0 8px 20px rgba(90,130,200,.2); min-width:0;
+  }
+  .team.blue{background:linear-gradient(150deg,#5fbcf9,#2b8fd6)}
+  .team.red{background:linear-gradient(150deg,#f8768f,#dc3557); flex-direction:row-reverse}
+  .team .egg{font-size:22px; flex:none}
+  .team .meta{display:flex; flex-direction:column; min-width:0; gap:2px}
+  .team.red .meta{align-items:flex-end}
+  .team .name{font-size:12.5px; font-weight:700; letter-spacing:.08em; white-space:nowrap}
+  .team .combo{
+    font-size:10px; letter-spacing:.04em; padding:1px 8px; border-radius:999px;
+    background:rgba(255,255,255,.24); white-space:nowrap;
+  }
+  .team .combo.hot{background:rgba(255,236,160,.95); color:#a35a00; font-weight:700}
+  .team .score{font-family:var(--round); font-size:26px; font-weight:800; line-height:1; margin-left:auto}
+  .team.red .score{margin-left:0; margin-right:auto}
+  .round-card{
+    background:#fff; border-radius:14px; padding:6px 16px; text-align:center;
+    box-shadow:0 6px 18px rgba(140,120,190,.16); border:1px solid rgba(230,225,245,.9);
+  }
+  .round-card .rl{font-size:9px; letter-spacing:.28em; color:var(--muted)}
+  .round-card .rv{font-family:var(--round); font-size:19px; font-weight:800; letter-spacing:.04em}
+  .progress{height:8px; border-radius:999px; background:#e7e1f4; overflow:hidden; display:flex; gap:3px; padding:0}
+  .progress i{flex:1; border-radius:999px; background:#ded6ee; transition:background .3s}
+  .progress i.done{background:#9dd3b0}
+  .progress i.now{background:linear-gradient(90deg,#f6b93b,#f0703a)}
+
+  .arena{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.34fr) minmax(0,1fr); gap:12px; flex:1; min-height:0}
+  .panel{
+    border-radius:20px; padding:12px; display:flex; flex-direction:column; gap:10px;
+    background:rgba(255,255,255,.66); border:2px solid var(--blue-line);
+    box-shadow:0 12px 30px rgba(140,150,210,.12);
+  }
+  .panel.blue{background:linear-gradient(180deg,#f2faff,#e8f5ff)}
+  .panel.red{border-color:var(--red-line); background:linear-gradient(180deg,#fff6f8,#ffedf1)}
+  .panel-title{font-size:12px; font-weight:700; letter-spacing:.06em; text-align:center; display:flex; align-items:center; justify-content:center; gap:6px}
+  .panel.blue .panel-title{color:#2b8fd6}
+  .panel.red .panel-title{color:#dc3557}
+  .opts{display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:1fr; gap:10px; flex:1; min-height:0}
+  .opt{
+    position:relative; border:1.5px solid #e9e4f4; background:#fff; border-radius:16px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px; padding:8px 10px;
+    font-family:var(--round); font-size:clamp(14px,1.5vw,18px); color:var(--ink); font-weight:600;
+    box-shadow:0 4px 12px rgba(150,140,200,.1); transition:transform .1s, box-shadow .2s, background .2s, border-color .2s;
+    min-height:56px; line-height:1.35; text-align:center; word-break:break-word;
+  }
+  .opt:hover{border-color:#cfc6e8; box-shadow:0 6px 16px rgba(150,140,200,.16)}
+  .opt:active{transform:scale(.985)}
+  .opt .k{
+    flex:none; width:22px; height:22px; border-radius:50%; display:grid; place-items:center;
+    font-family:var(--ui); font-size:11px; font-weight:700; color:#fff;
+  }
+  .panel.blue .opt .k{background:#5cb3f0}
+  .panel.red .opt .k{background:#f4718c}
+  .opt.right{background:#e8f8ee; border-color:#79c99a; box-shadow:0 0 0 3px rgba(121,201,154,.28)}
+  .opt.wrong{background:#fdecef; border-color:#f08ba0; animation:shake .32s}
+  .opt.dim{opacity:.42}
+  .opt:disabled{cursor:default}
+  @keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .keys{font-size:10.5px; color:var(--muted); text-align:center; letter-spacing:.06em}
+  .keys kbd{display:inline-block; min-width:18px; padding:1px 4px; margin:0 1px; border-radius:4px; background:#fff; border:1px solid #ddd6ee; box-shadow:0 1px 0 #ddd6ee; font-family:var(--ui); font-size:10px; color:#5a5273}
+  .status{
+    border-radius:10px; padding:7px 10px; text-align:center; font-size:11.5px; font-weight:600; letter-spacing:.04em;
+    background:rgba(255,255,255,.9); color:var(--muted); border:1px dashed rgba(180,175,205,.7);
+    transition:.2s;
+  }
+  .status.ok{background:#e8f8ee; color:#2f8b57; border-color:#a8dcbe; border-style:solid}
+  .status.no{background:#fdecef; color:#c93a55; border-color:#f3b4c1; border-style:solid}
+
+  .quiz{
+    border-radius:22px; padding:4px; display:flex; flex-direction:column;
+    background:linear-gradient(140deg,#f9d24f,#f0903a 60%,#f7c04a);
+    box-shadow:0 16px 36px rgba(230,160,60,.22);
+    min-height:0;
+  }
+  .quiz-in{
+    background:#fffdf9; border-radius:19px; flex:1; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:12px; padding:18px 18px; text-align:center; min-height:0;
+  }
+  .qtag{
+    font-size:11px; font-weight:700; letter-spacing:.06em; color:#9a6a12;
+    background:linear-gradient(180deg,#ffe9a3,#ffd76e); padding:4px 14px; border-radius:999px;
+    box-shadow:0 2px 6px rgba(230,180,60,.3);
+  }
+  .qask{font-size:clamp(12px,1.4vw,14px); color:var(--muted); letter-spacing:.05em; margin:0}
+  .sentence{
+    font-family:var(--round); font-size:clamp(19px,2.5vw,31px); font-weight:700; line-height:1.7;
+    letter-spacing:.03em; color:#2c2638; margin:0;
+  }
+  .sentence .hl{
+    color:#8a3b00; background:linear-gradient(180deg,transparent 12%,#ffe28a 12%,#ffe28a 88%,transparent 88%);
+    padding:0 3px; border-radius:4px; font-weight:800;
+  }
+  .src{font-size:clamp(11px,1.2vw,13px); color:#9a91ad; letter-spacing:.05em}
+  .timer{width:min(100%,240px); height:6px; border-radius:999px; background:#f0e9dd; overflow:hidden; margin-top:2px}
+  .timer i{display:block; height:100%; width:100%; border-radius:999px; background:linear-gradient(90deg,#5ec98a,#f3d24b 60%,#f0703a); transition:width .1s linear}
+  .timer.low i{background:#f0506e}
+
+  /* ============ 结算页 ============ */
+  #screen-end{align-items:center; justify-content:center; text-align:center; gap:14px; padding:6vh 0}
+  .win-title{font-family:var(--round); font-size:clamp(26px,4.4vw,40px); font-weight:800; margin:0}
+  .win-title.blue{color:#2b8fd6}
+  .win-title.red{color:#dc3557}
+  .win-title.tie{color:#8f7ff0}
+  .end-topic{font-size:12.5px; color:var(--muted); letter-spacing:.1em; margin:0}
+  .final{display:flex; align-items:center; gap:18px; font-family:var(--round)}
+  .final .side{display:flex; flex-direction:column; gap:4px; align-items:center; min-width:110px}
+  .final .side .n{font-size:12px; letter-spacing:.1em; color:var(--muted)}
+  .final .side .v{font-size:38px; font-weight:800; line-height:1}
+  .final .side.blue .v{color:#2b8fd6}
+  .final .side.red .v{color:#dc3557}
+  .final .colon{font-size:26px; color:#c9c2dc}
+  .final .sub{font-size:11px; color:var(--muted); letter-spacing:.06em}
+  .end-btns{display:flex; gap:10px; flex-wrap:wrap; justify-content:center}
+  .btn-again,.btn-back{
+    border:0; cursor:pointer; font-family:var(--round); font-weight:800; font-size:16px; letter-spacing:.1em;
+    color:#fff; padding:12px 32px; border-radius:999px;
+  }
+  .btn-again{background:linear-gradient(180deg,#ffb648,#f08a2a); box-shadow:0 12px 26px rgba(240,138,42,.34)}
+  .btn-back{background:linear-gradient(180deg,#9d8cf0,#7561d8); box-shadow:0 12px 26px rgba(117,97,216,.3)}
+  .btn-again:active,.btn-back:active{transform:translateY(2px)}
+
+  /* ============ 响应式 ============ */
+  @media (max-width:900px){
+    .arena{grid-template-columns:1fr 1fr; grid-template-areas:"quiz quiz" "blue red"; gap:10px}
+    .quiz{grid-area:quiz; min-height:210px}
+    .panel.blue{grid-area:blue}
+    .panel.red{grid-area:red}
+    .opt{font-size:14px; min-height:50px; padding:6px 6px; gap:5px}
+    .opt .k{width:19px;height:19px;font-size:10px}
+    .panel{padding:9px; gap:8px}
+    .panel-title{font-size:11px}
+    .sentence{font-size:19px}
+    .team .score{font-size:21px}
+    .team{padding:7px 10px; gap:7px}
+    .team .egg{font-size:18px}
+  }
+  @media (max-width:420px){
+    .app{padding:10px 10px calc(12px + env(safe-area-inset-bottom))}
+    .hud{gap:7px}
+    .round-card{padding:5px 9px}
+    .round-card .rv{font-size:15px}
+    .team .name{font-size:11px}
+    .team .combo{display:none}
+    .opt{font-size:12.5px; min-height:34px; border-radius:10px; gap:5px; padding:6px 7px; justify-content:flex-start; text-align:left}
+    .opt .k{width:16px;height:16px;font-size:9px}
+    .opts{grid-template-columns:1fr; gap:6px}
+    .quiz{min-height:170px}
+    .quiz-in{padding:14px 12px; gap:9px}
+    .qtag{font-size:10px; padding:3px 10px}
+    .qask{font-size:11px}
+    .sentence{font-size:17px}
+    .keys{font-size:9.5px}
+    .status{font-size:10.5px; padding:5px 8px}
+    .rules ul{font-size:11.5px}
+    .topic-grid{grid-template-columns:1fr 1fr; gap:7px}
+    .topic{padding:9px 9px 8px}
+    .topic .t-name{font-size:12.5px; padding-right:26px}
+    .title{letter-spacing:0}
+    .topic .t-badge{top:7px; right:7px; font-size:9px; padding:0 6px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========== 首页：选课文 ========== -->
+  <section class="screen show" id="screen-home">
+    <div class="egg-big">🥚</div>
+    <h1 class="title">严老师的高中文言文知识点大作战</h1>
+    <p class="subtitle">—— 高考必背文言文 · 逐篇闯关 ——</p>
+    <p class="pick-hint">选一篇课文开始抢答 · 每篇随机抽 12 题</p>
+    <div class="topic-grid" id="topic-grid"></div>
+    <details class="rules">
+      <summary>怎么玩</summary>
+      <ul>
+        <li>点一篇课文进入对战，中间出题，两侧抢答。</li>
+        <li>男生组在左侧蓝色区按 <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 或点选项；女生组在右侧粉色区按 <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd> 或点选项。</li>
+        <li>每题限时 10 秒，答对 +10 分，连续答对触发连击额外加分。</li>
+        <li>两组选项各自独立随机排序，答案位置每题都不同。</li>
+        <li>答错本组该题锁定，另一组仍可抢答；两组都错或超时则无人得分。</li>
+        <li>考点覆盖<b>实词、虚词、古今异义、词类活用、特殊句式、句子翻译</b>。</li>
+        <li>每篇课文 20~24 题，每局从中随机抽 <b>12 题</b>，题目顺序每局都不同。</li>
+        <li>玩过的题会记在浏览器里，优先抽没做过的，避免连续两局重复。</li>
+      </ul>
+    </details>
+    <div class="links">
+      <a href="index.html">诗词名句猜猜看 · 初中</a>
+      <a href="gaokao.html">诗词名句猜猜看 · 高中</a>
+      <a href="chengyu.html">成语猜猜看</a>
+      <a href="wenyan-junior.html">文言词语大挑战 · 初中</a>
+      <a href="wenyan-senior.html">文言词语大挑战 · 高中</a>
+    </div>
+  </section>
+
+  <!-- ========== 对战 ========== -->
+  <section class="screen" id="screen-play">
+    <div class="hud">
+      <div class="team blue">
+        <span class="egg">🐣</span>
+        <div class="meta"><span class="name">男生组</span><span class="combo" id="combo-boy">连击 0</span></div>
+        <span class="score" id="score-boy">0</span>
+      </div>
+      <div class="round-card"><div class="rl">ROUND</div><div class="rv" id="round-num">1 / 12</div></div>
+      <div class="team red">
+        <span class="egg">🐥</span>
+        <div class="meta"><span class="name">女生组</span><span class="combo" id="combo-girl">连击 0</span></div>
+        <span class="score" id="score-girl">0</span>
+      </div>
+    </div>
+    <div class="progress" id="progress"></div>
+
+    <div class="arena">
+      <section class="panel blue">
+        <div class="panel-title">🐣 男生组 · 在本区抢答</div>
+        <div class="opts" id="opts-boy"></div>
+        <div class="keys">按 <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd> 抢答</div>
+        <div class="status" id="status-boy">等待抢答</div>
+      </section>
+
+      <section class="quiz">
+        <div class="quiz-in">
+          <div class="qtag" id="qtag">题目 1</div>
+          <p class="qask" id="qask">加点词在句中的意思是</p>
+          <p class="sentence" id="sentence"></p>
+          <div class="src" id="src"></div>
+          <div class="timer" id="timer"><i></i></div>
+        </div>
+      </section>
+
+      <section class="panel red">
+        <div class="panel-title">女生组 · 在本区抢答 🐥</div>
+        <div class="opts" id="opts-girl"></div>
+        <div class="keys">按 <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd><kbd>;</kbd> 抢答</div>
+        <div class="status" id="status-girl">等待抢答</div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ========== 结算 ========== -->
+  <section class="screen" id="screen-end">
+    <div class="egg-big" id="end-egg">🏆</div>
+    <h2 class="win-title" id="win-title">男生组获胜！</h2>
+    <p class="end-topic" id="end-topic"></p>
+    <div class="final">
+      <div class="side blue"><span class="n">男生组</span><span class="v" id="end-boy">0</span><span class="sub" id="best-boy">最高连击 0</span></div>
+      <span class="colon">:</span>
+      <div class="side red"><span class="n">女生组</span><span class="v" id="end-girl">0</span><span class="sub" id="best-girl">最高连击 0</span></div>
+    </div>
+    <div class="end-btns">
+      <button class="btn-again" id="btn-again">再来一局</button>
+      <button class="btn-back" id="btn-back">换一篇课文</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const TOPICS = [{"t":"劝学","a":"《荀子》· 荀况","q":[{"k":"实词","s":"劝学","w":"劝","a":"鼓励、勉励","opts":["鼓励、勉励","劝说","劝阻","规劝"]},{"k":"实词","s":"学不可以已","w":"已","a":"停止","opts":["停止","完成","已经","罢了"]},{"k":"实词","s":"假舟楫者，非能水也，而绝江河","w":"假","a":"借助","opts":["借助","虚假","假如","假期"]},{"k":"实词","s":"非能水也，而绝江河","w":"绝","a":"横渡","opts":["横渡","断绝","停止","极"]},{"k":"虚词","s":"青，取之于蓝，而青于蓝","w":"于","a":"从","opts":["从","在","比","被"]},{"k":"虚词","s":"君子博学而日参省乎己","w":"而","a":"表递进，而且","opts":["表递进，而且","表转折，却","表修饰","表并列"]},{"k":"古今异义","s":"君子博学而日参省乎己","w":"博学","a":"广泛地学习","opts":["广泛地学习","学问广博","博览群书","多才多艺"]},{"k":"古今异义","s":"金就砺则利","w":"金","a":"金属制的刀剑","opts":["金属制的刀剑","黄金","银子","铜钱"]},{"k":"词类活用","s":"君子博学而日参省乎己","w":"日","a":"名词作状语，每天","opts":["名词作状语，每天","名词作动词","使动用法","意动用法"]},{"k":"词类活用","s":"上食埃土，下饮黄泉","w":"上","a":"名词作状语，向上","opts":["名词作状语，向上","名词作动词","使动用法","意动用法"]},{"k":"特殊句式","s":"蚓无爪牙之利，筋骨之强","w":"","a":"定语后置句","opts":["定语后置句","状语后置句","宾语前置句","判断句"]},{"k":"翻译","s":"君子生非异也，善假于物也","w":"","a":"君子的天性同一般人没有差别，只是善于借助外物罢了","opts":["君子的天性同一般人没有差别，只是善于借助外物罢了","君子生来就与众不同，善于借用别的东西","君子本性没有差异，擅长假装依靠别人","君子生性并不怪异，喜欢借助外物来伪装自己"]},{"k":"实词","s":"金就砺则利","w":"就","a":"靠近、放到……上","opts":["靠近、放到……上","完成","成就","就是"]},{"k":"实词","s":"顺风而呼，声非加疾也，而闻者彰","w":"彰","a":"清楚","opts":["清楚","表彰","显赫","张扬"]},{"k":"实词","s":"锲而不舍，金石可镂","w":"锲","a":"雕刻","opts":["雕刻","放弃","切断","坚持"]},{"k":"虚词","s":"积土成山，风雨兴焉","w":"焉","a":"兼词，于此","opts":["兼词，于此","怎么","哪里","语气词"]},{"k":"虚词","s":"假舟楫者，非能水也","w":"者","a":"……的人","opts":["……的人","表停顿","……的原因","表判断"]},{"k":"古今异义","s":"蚓无爪牙之利，筋骨之强","w":"爪牙","a":"爪子和牙齿","opts":["爪子和牙齿","帮凶","锋利的兵器","爪子和牙床"]},{"k":"词类活用","s":"假舟楫者，非能水也","w":"水","a":"名词作动词，游泳","opts":["名词作动词，游泳","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"青，取之于蓝，而青于蓝","w":"","a":"状语后置句","opts":["状语后置句","定语后置句","宾语前置句","被动句"]},{"k":"实词","s":"积土成山，风雨兴焉","w":"兴","a":"兴起","opts":["兴起","兴盛","发动","流行"]},{"k":"虚词","s":"君子生非异也，善假于物也","w":"于","a":"介词，于（对、向）","opts":["介词，于（对、向）","介词，从","介词，比","介词，被"]},{"k":"古今异义","s":"用心一也","w":"用心","a":"因为心思","opts":["因为心思","专心","居心","努力"]},{"k":"词类活用","s":"其曲中规","w":"曲","a":"形容词作名词，弯曲的弧度","opts":["形容词作名词，弯曲的弧度","名词作动词","使动用法","意动用法"]}]},{"t":"师说","a":"韩愈","q":[{"k":"实词","s":"师道之不传也久矣","w":"传","a":"流传","opts":["流传","传授","传记","传递"]},{"k":"实词","s":"于其身也，则耻师焉，惑矣","w":"惑","a":"糊涂","opts":["糊涂","迷惑","欺骗","担忧"]},{"k":"实词","s":"作《师说》以贻之","w":"贻","a":"赠送","opts":["赠送","遗留","欺骗","继承"]},{"k":"实词","s":"余嘉其能行古道","w":"嘉","a":"赞许","opts":["赞许","美好","奖励","喜庆"]},{"k":"虚词","s":"师道之不传也久矣","w":"之","a":"取消句子独立性","opts":["取消句子独立性","代词，他","结构助词，的","动词，到"]},{"k":"虚词","s":"其皆出于此乎","w":"其","a":"表推测，大概","opts":["表推测，大概","代词，他们","表反问，难道","表祈使，一定"]},{"k":"古今异义","s":"古之学者必有师","w":"学者","a":"求学的人","opts":["求学的人","有学问的人","专家","教师"]},{"k":"古今异义","s":"小学而大遗","w":"小学","a":"小的方面学习","opts":["小的方面学习","初等学校","小学问","幼年学习"]},{"k":"词类活用","s":"于其身也，则耻师焉","w":"耻","a":"意动用法，以……为耻","opts":["意动用法，以……为耻","名词作动词","使动用法","名词作状语"]},{"k":"词类活用","s":"吾从而师之","w":"师","a":"意动用法，以……为师","opts":["意动用法，以……为师","名词作动词","使动用法","名词作状语"]},{"k":"特殊句式","s":"句读之不知，惑之不解","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","被动句"]},{"k":"翻译","s":"是故无贵无贱，无长无少，道之所存，师之所存也","w":"","a":"因此无论地位高低贵贱，无论年纪大小，道理存在的地方，就是老师存在的地方","opts":["因此无论地位高低贵贱，无论年纪大小，道理存在的地方，就是老师存在的地方","因此没有高贵与低贱之分，没有年长与年少之别，道存在的地方，老师也存在","所以不分贵贱长幼，只要有了道，就能当老师","因此不管贵贱长少，谁掌握道理，谁就拥有老师"]},{"k":"实词","s":"其出人也远矣","w":"出","a":"超出","opts":["超出","出去","出现","产生"]},{"k":"实词","s":"术业有专攻","w":"攻","a":"学习、钻研","opts":["学习、钻研","攻击","治理","批评"]},{"k":"虚词","s":"生乎吾前，其闻道也固先乎吾","w":"乎","a":"介词，于（在）","opts":["介词，于（在）","介词，比","疑问语气，吗","感叹语气，啊"]},{"k":"虚词","s":"今其智乃反不能及","w":"乃","a":"竟然","opts":["竟然","于是","才","你的"]},{"k":"古今异义","s":"君子不齿","w":"不齿","a":"不与同列（看不起）","opts":["不与同列（看不起）","不记录","不值一提","没有牙齿"]},{"k":"词类活用","s":"其下圣人也亦远矣","w":"下","a":"名词作动词，低于","opts":["名词作动词，低于","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"师者，所以传道受业解惑也","w":"","a":"判断句","opts":["判断句","被动句","宾语前置句","定语后置句"]},{"k":"翻译","s":"闻道有先后，术业有专攻，如是而已","w":"","a":"懂得道理有先有后，学问技艺各有专长，如此罢了","opts":["懂得道理有先有后，学问技艺各有专长，如此罢了","听到道理有先有后，学业技艺有专门研究，就是这样","明白道理有早晚，学问各有专攻，不过如此","领悟道理有先后之分，技艺学业各有专长，仅此而已"]},{"k":"实词","s":"圣人无常师","w":"常","a":"固定的","opts":["固定的","经常","平常","常规"]},{"k":"虚词","s":"而耻学于师","w":"于","a":"介词，向","opts":["介词，向","介词，在","介词，比","介词，被"]},{"k":"古今异义","s":"是故弟子不必不如师","w":"不必","a":"不一定","opts":["不一定","不需要","不用","没有必要"]},{"k":"特殊句式","s":"不拘于时，学于余","w":"","a":"被动句","opts":["被动句","判断句","宾语前置句","定语后置句"]}]},{"t":"赤壁赋","a":"苏轼","q":[{"k":"实词","s":"壬戌之秋，七月既望","w":"既望","a":"农历十六日","opts":["农历十六日","农历十五日","农历初一","月末最后一天"]},{"k":"实词","s":"举酒属客，诵明月之诗","w":"属","a":"劝人饮酒","opts":["劝人饮酒","属于","隶属","连接"]},{"k":"实词","s":"冯虚御风，而不知其所止","w":"冯","a":"同「凭」，乘","opts":["同「凭」，乘","姓氏","愤怒","阻挡"]},{"k":"实词","s":"盈虚者如彼，而卒莫消长也","w":"卒","a":"到底、终究","opts":["到底、终究","士兵","死亡","突然"]},{"k":"虚词","s":"苏子与客泛舟游于赤壁之下","w":"于","a":"在","opts":["在","从","比","被"]},{"k":"虚词","s":"飘飘乎如遗世独立，羽化而登仙","w":"而","a":"表承接","opts":["表承接","表转折","表修饰","表并列"]},{"k":"古今异义","s":"白露横江，水光接天","w":"白露","a":"白茫茫的水汽","opts":["白茫茫的水汽","二十四节气之一","清晨的露水","白色的雾"]},{"k":"古今异义","s":"望美人兮天一方","w":"美人","a":"内心所思慕的人","opts":["内心所思慕的人","美貌女子","贤明的臣子","神仙"]},{"k":"词类活用","s":"舞幽壑之潜蛟，泣孤舟之嫠妇","w":"舞","a":"使动用法，使……起舞","opts":["使动用法，使……起舞","名词作动词","意动用法","名词作状语"]},{"k":"词类活用","s":"顺流而东也，舳舻千里","w":"东","a":"名词作动词，向东进军","opts":["名词作动词，向东进军","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"客有吹洞箫者，倚歌而和之","w":"","a":"定语后置句","opts":["定语后置句","宾语前置句","状语后置句","判断句"]},{"k":"翻译","s":"寄蜉蝣于天地，渺沧海之一粟","w":"","a":"像蜉蝣一样寄生在天地之间，渺小得像大海里的一粒米","opts":["像蜉蝣一样寄生在天地之间，渺小得像大海里的一粒米","把蜉蝣寄养在天地间，比沧海中的一粒米还小","寄托蜉蝣于天地，渺茫如沧海一粟","寄居在天地之间如蜉蝣，渺小得如同沧海中的小米"]},{"k":"实词","s":"少焉，月出于东山之上","w":"少焉","a":"一会儿","opts":["一会儿","年少时","稍微","很少"]},{"k":"实词","s":"不知东方之既白","w":"白","a":"天亮","opts":["天亮","白色","明白","空白"]},{"k":"实词","s":"而吾与子之所共适","w":"适","a":"享有","opts":["享有","适合","恰好","到"]},{"k":"虚词","s":"浩浩乎如冯虚御风","w":"乎","a":"形容词词尾，……的样子","opts":["形容词词尾，……的样子","介词，于","疑问语气","感叹语气"]},{"k":"虚词","s":"哀吾生之须臾，羡长江之无穷","w":"之","a":"取消句子独立性","opts":["取消句子独立性","代词，它","结构助词，的","动词，到"]},{"k":"古今异义","s":"月出于东山之上，徘徊于斗牛之间","w":"斗牛","a":"斗宿和牛宿（星宿名）","opts":["斗宿和牛宿（星宿名）","斗牛比赛","牛郎织女","银河"]},{"k":"词类活用","s":"侣鱼虾而友麋鹿","w":"侣","a":"意动用法，以……为伴侣","opts":["意动用法，以……为伴侣","名词作动词","使动用法","名词作状语"]},{"k":"特殊句式","s":"而今安在哉","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","判断句"]},{"k":"实词","s":"凌万顷之茫然","w":"凌","a":"越过","opts":["越过","欺凌","凌乱","升高"]},{"k":"虚词","s":"侣鱼虾而友麋鹿","w":"而","a":"表并列","opts":["表并列","表转折","表承接","表修饰"]},{"k":"古今异义","s":"凌万顷之茫然","w":"茫然","a":"旷远的样子","opts":["旷远的样子","迷茫","全然不知","模糊不清"]},{"k":"词类活用","s":"苏子愀然，正襟危坐","w":"正","a":"形容词作动词，整理","opts":["形容词作动词，整理","名词作动词","使动用法","意动用法"]}]},{"t":"登泰山记","a":"姚鼐","q":[{"k":"实词","s":"其阴，济水东流","w":"阴","a":"山的北面","opts":["山的北面","山的南面","阴天","背光的地方"]},{"k":"实词","s":"自京师乘风雪，至于泰安","w":"乘","a":"冒着","opts":["冒着","乘坐","趁着","登上"]},{"k":"实词","s":"越长城之限，至于泰安","w":"限","a":"界限（指城墙）","opts":["界限（指城墙）","限制","门槛","险阻"]},{"k":"实词","s":"其远古刻尽漫失","w":"漫","a":"模糊","opts":["模糊","弥漫","随便","漫长"]},{"k":"虚词","s":"余以乾隆三十九年十二月，自京师乘风雪","w":"以","a":"在（某时）","opts":["在（某时）","因为","用","凭借"]},{"k":"虚词","s":"或得日或否，绛皓驳色","w":"或","a":"有的（地方）","opts":["有的（地方）","或者","有时","如果"]},{"k":"古今异义","s":"越长城之限，至于泰安","w":"至于","a":"到达","opts":["到达","表示另提一事","关于","甚至"]},{"k":"古今异义","s":"石苍黑色，多平方，少圜","w":"平方","a":"方方整整的","opts":["方方整整的","数学名词","平坦的","面积"]},{"k":"词类活用","s":"苍山负雪，明烛天南","w":"烛","a":"名词作动词，照亮","opts":["名词作动词，照亮","名词作状语","使动用法","意动用法"]},{"k":"词类活用","s":"泰山之阳，汶水西流","w":"西","a":"名词作状语，向西","opts":["名词作状语，向西","名词作动词","使动用法","意动用法"]},{"k":"特殊句式","s":"今所经中岭及山巅崖限当道者","w":"","a":"定语后置句","opts":["定语后置句","宾语前置句","状语后置句","判断句"]},{"k":"翻译","s":"苍山负雪，明烛天南","w":"","a":"青黑色的山上覆盖着白雪，雪光照亮了南面的天空","opts":["青黑色的山上覆盖着白雪，雪光照亮了南面的天空","苍翠的山背着雪，明亮地照亮了南边的天","青山负着积雪，烛火照亮了南方的天空","青色的山背负着白雪，光明照彻了天南"]},{"k":"实词","s":"泰山之阳，汶水西流","w":"阳","a":"山的南面","opts":["山的南面","太阳","山的北面","向阳的地方"]},{"k":"实词","s":"崖限当道者，世皆谓之天门云","w":"当","a":"挡住","opts":["挡住","应当","担当","面对"]},{"k":"实词","s":"余始循以入，道少半","w":"循","a":"顺着","opts":["顺着","遵循","循环","寻找"]},{"k":"实词","s":"戊申晦，五鼓，与子颍坐日观亭","w":"晦","a":"农历每月最后一天","opts":["农历每月最后一天","农历初一","昏暗","深夜"]},{"k":"虚词","s":"余始循以入，道少半","w":"以","a":"连词，表修饰","opts":["连词，表修饰","因为","用","认为"]},{"k":"虚词","s":"其级七千有余","w":"其","a":"代词，那些（台阶）","opts":["代词，那些（台阶）","表推测，大概","表反问，难道","表祈使，一定"]},{"k":"古今异义","s":"稍见云中白若摴蒱数十立者","w":"稍","a":"逐渐","opts":["逐渐","稍微","略微","稍后"]},{"k":"特殊句式","s":"稍见云中白若摴蒱数十立者","w":"","a":"定语后置句","opts":["定语后置句","宾语前置句","状语后置句","判断句"]}]},{"t":"子路、曾皙、冉有、公西华侍坐","a":"《论语》","q":[{"k":"实词","s":"居则曰：「不吾知也。」","w":"居","a":"平日、平时","opts":["平日、平时","居住","停留","占据"]},{"k":"实词","s":"子路率尔而对曰","w":"率","a":"轻率、急忙","opts":["轻率、急忙","率领","遵循","一律"]},{"k":"实词","s":"夫子哂之","w":"哂","a":"微笑（含讥讽）","opts":["微笑（含讥讽）","大笑","赞许","责备"]},{"k":"实词","s":"吾与点也","w":"与","a":"赞成","opts":["赞成","和","给","参与"]},{"k":"虚词","s":"以吾一日长乎尔，毋吾以也","w":"以","a":"因为","opts":["因为","用","凭借","认为"]},{"k":"虚词","s":"以吾一日长乎尔","w":"乎","a":"介词，比","opts":["介词，比","介词，在","疑问语气，吗","感叹语气，啊"]},{"k":"古今异义","s":"冠者五六人，童子六七人","w":"童子","a":"少年（未行冠礼的男子）","opts":["少年（未行冠礼的男子）","儿童","学生","仆人"]},{"k":"古今异义","s":"加之以师旅，因之以饥馑","w":"师旅","a":"军队（指侵略的军队）","opts":["军队（指侵略的军队）","老师和同伴","旅行者","使者"]},{"k":"词类活用","s":"宗庙之事，如会同，端章甫","w":"端","a":"名词作动词，穿着礼服","opts":["名词作动词，穿着礼服","名词作状语","使动用法","意动用法"]},{"k":"词类活用","s":"浴乎沂，风乎舞雩","w":"风","a":"名词作动词，吹风","opts":["名词作动词，吹风","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"居则曰：「不吾知也。」","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","被动句"]},{"k":"翻译","s":"莫春者，春服既成，冠者五六人","w":"","a":"暮春三月，春天的衣服已经穿上了，五六个成年人","opts":["暮春三月，春天的衣服已经穿上了，五六个成年人","不要春天，春衣已经做成，戴帽子的人五六个","傍晚的春天，春装已经备好，成年男子五六人","暮春时节，春服刚刚做成，二十岁的男子五六人"]},{"k":"实词","s":"摄乎大国之间，因之以饥馑","w":"摄","a":"夹处","opts":["夹处","摄取","收敛","代理"]},{"k":"实词","s":"比及三年，可使有勇","w":"比及","a":"等到","opts":["等到","比较","连续","以及"]},{"k":"实词","s":"如其礼乐，以俟君子","w":"俟","a":"等待","opts":["等待","依靠","侍候","请求"]},{"k":"虚词","s":"如其礼乐，以俟君子","w":"如","a":"至于","opts":["至于","如果","像","到"]},{"k":"虚词","s":"子路率尔而对曰","w":"尔","a":"形容词词尾，……的样子","opts":["形容词词尾，……的样子","你","这样","语气词"]},{"k":"古今异义","s":"宗庙之事，如会同，端章甫","w":"会同","a":"诸侯会盟","opts":["诸侯会盟","会合在一起","聚会","朝见"]},{"k":"词类活用","s":"可使足民，如其礼乐","w":"足","a":"使动用法，使……富足","opts":["使动用法，使……富足","形容词作动词","意动用法","名词作动词"]},{"k":"特殊句式","s":"加之以师旅，因之以饥馑","w":"","a":"状语后置句","opts":["状语后置句","定语后置句","宾语前置句","被动句"]}]},{"t":"齐桓晋文之事","a":"《孟子》","q":[{"k":"实词","s":"齐国虽褊小，吾何爱一牛","w":"爱","a":"吝惜","opts":["吝惜","喜爱","爱护","爱情"]},{"k":"实词","s":"以羊易之","w":"易","a":"交换","opts":["交换","容易","改变","轻视"]},{"k":"实词","s":"莫之能御也","w":"御","a":"抵挡","opts":["抵挡","驾驭","统治","侍奉"]},{"k":"实词","s":"莅中国而抚四夷也","w":"莅","a":"统治","opts":["统治","到达","临近","视察"]},{"k":"虚词","s":"将以衅钟","w":"以","a":"用","opts":["用","因为","凭借","认为"]},{"k":"虚词","s":"王笑而不言","w":"而","a":"表修饰","opts":["表修饰","表转折","表承接","表并列"]},{"k":"古今异义","s":"老吾老，以及人之老","w":"以及","a":"用来推及到","opts":["用来推及到","并列连词，和","达到","赶上"]},{"k":"古今异义","s":"莅中国而抚四夷也","w":"中国","a":"中原地区","opts":["中原地区","我们的国家","国都","天下"]},{"k":"词类活用","s":"老吾老，以及人之老（第一个「老」）","w":"老","a":"形容词作动词，尊敬、敬爱","opts":["形容词作动词，尊敬、敬爱","使动用法","名词作动词","名词作状语"]},{"k":"词类活用","s":"为肥甘不足于口与","w":"肥甘","a":"形容词作名词，肥美的食物","opts":["形容词作名词，肥美的食物","名词作动词","使动用法","意动用法"]},{"k":"特殊句式","s":"牛何之","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","判断句"]},{"k":"翻译","s":"权，然后知轻重；度，然后知长短","w":"","a":"用秤称一称，才能知道轻重；用尺量一量，才能知道长短","opts":["用秤称一称，才能知道轻重；用尺量一量，才能知道长短","权力在手，才知道轻重；度量之后，才知道长短","权衡之后才知轻重，揣度之后才知长短","称过才知轻重，想过才知长短"]},{"k":"实词","s":"彼恶知之","w":"恶","a":"怎么","opts":["怎么","厌恶","凶恶","丑陋"]},{"k":"实词","s":"他人有心，予忖度之","w":"忖度","a":"揣测","opts":["揣测","思考","测量","商议"]},{"k":"实词","s":"欲辟土地，朝秦楚","w":"辟","a":"开辟","opts":["开辟","躲避","征召","偏僻"]},{"k":"虚词","s":"若寡人者，可以保民乎哉","w":"若","a":"像","opts":["像","如果","你","如此"]},{"k":"虚词","s":"则牛羊何择焉","w":"焉","a":"句末语气词，呢","opts":["句末语气词，呢","兼词，于此","怎么","哪里"]},{"k":"古今异义","s":"王请无好小勇","w":"请","a":"请允许我","opts":["请允许我","请求","请教","邀请"]},{"k":"词类活用","s":"欲辟土地，朝秦楚","w":"朝","a":"使动用法，使……朝见","opts":["使动用法，使……朝见","名词作动词","意动用法","名词作状语"]},{"k":"特殊句式","s":"是以后世无传焉","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","判断句"]}]},{"t":"庖丁解牛","a":"《庄子》","q":[{"k":"实词","s":"庖丁为文惠君解牛","w":"解","a":"剖开、分解","opts":["剖开、分解","解释","解开","理解"]},{"k":"实词","s":"技盖至此乎","w":"盖","a":"同「盍」，怎么","opts":["同「盍」，怎么","大概","覆盖","因为"]},{"k":"实词","s":"每至于族，吾见其难为","w":"族","a":"筋骨交错聚结处","opts":["筋骨交错聚结处","家族","种类","灭族"]},{"k":"实词","s":"动刀甚微，謋然已解，如土委地","w":"委","a":"散落","opts":["散落","委托","委屈","舍弃"]},{"k":"虚词","s":"庖丁为文惠君解牛","w":"为","a":"替、给","opts":["替、给","因为","作为","被"]},{"k":"虚词","s":"技盖至此乎","w":"乎","a":"疑问语气，呢","opts":["疑问语气，呢","介词，于","表感叹，啊","表反问，吗"]},{"k":"古今异义","s":"依乎天理，批大郤","w":"天理","a":"牛体的自然结构","opts":["牛体的自然结构","天然的道理","伦理道德","天空"]},{"k":"古今异义","s":"因其固然，技经肯綮之未尝","w":"固然","a":"本来的结构","opts":["本来的结构","本来这样","虽然","坚固"]},{"k":"词类活用","s":"良庖岁更刀，割也","w":"岁","a":"名词作状语，每年","opts":["名词作状语，每年","名词作动词","使动用法","意动用法"]},{"k":"词类活用","s":"以无厚入有间，恢恢乎其于游刃必有余地矣","w":"无厚","a":"形容词作名词，没有厚度的地方","opts":["形容词作名词，没有厚度的地方","名词作动词","使动用法","意动用法"]},{"k":"特殊句式","s":"臣之所好者，道也","w":"","a":"判断句","opts":["判断句","被动句","宾语前置句","定语后置句"]},{"k":"翻译","s":"臣以神遇而不以目视，官知止而神欲行","w":"","a":"我凭精神去接触牛体而不用眼睛去看，感官停止了而精神在活动","opts":["我凭精神去接触牛体而不用眼睛去看，感官停止了而精神在活动","我用神去遇见它而不用眼睛看，器官停止而神在行走","臣凭神灵相遇而不用眼看，五官停止而心神出游","我以精神相会而不以目光相视，官能止息而神思独行"]},{"k":"实词","s":"臣之所好者，道也","w":"道","a":"规律","opts":["规律","道路","方法","述说"]},{"k":"实词","s":"臣之所好者道也，进乎技矣","w":"进","a":"超过","opts":["超过","前进","进献","进入"]},{"k":"实词","s":"批大郤，导大窾","w":"批","a":"击","opts":["击","批评","批改","批示"]},{"k":"实词","s":"导大窾，因其固然","w":"导","a":"顺着（导入）","opts":["顺着（导入）","开导","领导","导致"]},{"k":"虚词","s":"恢恢乎其于游刃必有余地矣","w":"乎","a":"形容词词尾，……的样子","opts":["形容词词尾，……的样子","介词，于","疑问语气","感叹语气"]},{"k":"古今异义","s":"虽然，每至于族，吾见其难为","w":"虽然","a":"虽然这样","opts":["虽然这样","表转折的连词","即使","然而"]},{"k":"词类活用","s":"族庖月更刀，折也","w":"月","a":"名词作状语，每月","opts":["名词作状语，每月","名词作动词","使动用法","意动用法"]},{"k":"特殊句式","s":"技经肯綮之未尝","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","判断句"]}]},{"t":"烛之武退秦师","a":"《左传》","q":[{"k":"实词","s":"且贰于楚也","w":"贰","a":"从属二主","opts":["从属二主","背叛","第二个","怀疑"]},{"k":"实词","s":"朝济而夕设版焉","w":"济","a":"渡河","opts":["渡河","救济","成功","帮助"]},{"k":"实词","s":"又欲肆其西封","w":"肆","a":"延伸、扩张","opts":["延伸、扩张","放肆","陈列","店铺"]},{"k":"实词","s":"因人之力而敝之，不仁","w":"敝","a":"损害","opts":["损害","破旧","疲惫","遮蔽"]},{"k":"虚词","s":"以其无礼于晋，且贰于楚也","w":"以","a":"因为","opts":["因为","用","凭借","认为"]},{"k":"虚词","s":"臣之壮也，犹不如人","w":"之","a":"取消句子独立性","opts":["取消句子独立性","代词，他","结构助词，的","动词，到"]},{"k":"古今异义","s":"行李之往来，共其乏困","w":"行李","a":"外交使者","opts":["外交使者","出行带的包裹","商队","随从"]},{"k":"古今异义","s":"若舍郑以为东道主","w":"东道主","a":"东方道路上的主人","opts":["东方道路上的主人","请客的主人","主办方","邻国"]},{"k":"词类活用","s":"夜缒而出，见秦伯","w":"夜","a":"名词作状语，在夜里","opts":["名词作状语，在夜里","名词作动词","使动用法","意动用法"]},{"k":"词类活用","s":"既东封郑，又欲肆其西封","w":"封","a":"名词作动词，以……为疆界","opts":["名词作动词，以……为疆界","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"夫晋，何厌之有","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","判断句"]},{"k":"翻译","s":"越国以鄙远，君知其难也","w":"","a":"越过别国把远方的土地当作边邑，您知道那是很难的","opts":["越过别国把远方的土地当作边邑，您知道那是很难的","越过自己的国家轻视远方，您知道这很难","越过别国而鄙视远地，您知道其中的难处","越过国家把远处当作边境，您明白这很难办"]},{"k":"实词","s":"辞曰：「臣之壮也，犹不如人。」","w":"辞","a":"推辞","opts":["推辞","告别","言辞","辞退"]},{"k":"实词","s":"许之。夜缒而出","w":"许","a":"答应","opts":["答应","许多","赞许","处所"]},{"k":"实词","s":"焉用亡郑以陪邻","w":"陪","a":"增加","opts":["增加","陪伴","赔偿","辅佐"]},{"k":"实词","s":"朝济而夕设版焉","w":"版","a":"筑墙用的夹板（指防御工事）","opts":["筑墙用的夹板（指防御工事）","版本","木板","出版"]},{"k":"虚词","s":"焉用亡郑以陪邻","w":"焉","a":"疑问代词，怎么","opts":["疑问代词，怎么","兼词，于此","语气词","于是"]},{"k":"虚词","s":"吾其还也","w":"其","a":"表商量语气，还是","opts":["表商量语气，还是","代词，他们","表反问，难道","表推测，大概"]},{"k":"词类活用","s":"晋军函陵，秦军氾南","w":"军","a":"名词作动词，驻军","opts":["名词作动词，驻军","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"若亡郑而有益于君，敢以烦执事","w":"","a":"状语后置句","opts":["状语后置句","定语后置句","宾语前置句","被动句"]}]},{"t":"鸿门宴","a":"司马迁","q":[{"k":"实词","s":"妇女无所幸","w":"幸","a":"宠幸","opts":["宠幸","幸运","幸亏","希望"]},{"k":"实词","s":"素善留侯张良","w":"善","a":"与……交好","opts":["与……交好","善良","擅长","好的"]},{"k":"实词","s":"旦日不可不蚤自来谢项王","w":"谢","a":"道歉","opts":["道歉","感谢","辞别","推辞"]},{"k":"实词","s":"闻大王有意督过之","w":"督过","a":"责备","opts":["责备","督促","监督","拜访"]},{"k":"虚词","s":"因言曰：「沛公不先破关中，公岂敢入乎？」","w":"因","a":"趁机","opts":["趁机","因为","依靠","沿着"]},{"k":"虚词","s":"樊哙侧其盾以撞，卫士仆地","w":"以","a":"表承接，来","opts":["表承接，来","因为","用","认为"]},{"k":"古今异义","s":"沛公居山东时，贪于财货","w":"山东","a":"崤山以东","opts":["崤山以东","山东省","太行山以东","中原地区"]},{"k":"古今异义","s":"项伯即入见沛公，约为婚姻","w":"婚姻","a":"儿女亲家","opts":["儿女亲家","结婚的事","婚礼","婚约"]},{"k":"词类活用","s":"沛公欲王关中，使子婴为相","w":"王","a":"名词作动词，称王","opts":["名词作动词，称王","名词作状语","使动用法","意动用法"]},{"k":"词类活用","s":"杀人如不能举，刑人如恐不胜","w":"刑","a":"名词作动词，处罚","opts":["名词作动词，处罚","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"大王来何操","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","判断句"]},{"k":"翻译","s":"所以遣将守关者，备他盗之出入与非常也","w":"","a":"派遣将领把守函谷关的原因，是防备其他盗贼进入和意外的变故","opts":["派遣将领把守函谷关的原因，是防备其他盗贼进入和意外的变故","之所以派兵守关，是为了防备别的盗贼进出和不同寻常的事","用来派将领守关的办法，是防备盗贼往来和非常情况","派遣将领守卫关口，是为了防备盗贼出入以及非常时期"]},{"k":"实词","s":"旦日飨士卒，为击破沛公军","w":"飨","a":"犒劳","opts":["犒劳","享用","供给","招待"]},{"k":"实词","s":"张良出，要项伯","w":"要","a":"同「邀」，邀请","opts":["同「邀」，邀请","要求","重要","要挟"]},{"k":"实词","s":"旦日不可不蚤自来谢项王","w":"蚤","a":"同「早」","opts":["同「早」","跳蚤","早晚","早晨"]},{"k":"虚词","s":"孰与君少长？良曰：「长于臣。」","w":"于","a":"介词，比","opts":["介词，比","介词，在","介词，从","介词，被"]},{"k":"虚词","s":"谁为大王为此计者","w":"为","a":"介词，替","opts":["介词，替","因为","作为","被"]},{"k":"古今异义","s":"备他盗之出入与非常也","w":"非常","a":"意外的变故","opts":["意外的变故","十分","很","特别"]},{"k":"词类活用","s":"常以身翼蔽沛公","w":"翼","a":"名词作状语，像鸟张开翅膀一样","opts":["名词作状语，像鸟张开翅膀一样","名词作动词","使动用法","意动用法"]},{"k":"特殊句式","s":"楚左尹项伯者，项羽季父也","w":"","a":"判断句","opts":["判断句","被动句","宾语前置句","定语后置句"]},{"k":"实词","s":"大行不顾细谨，大礼不辞小让","w":"让","a":"谦让","opts":["谦让","责备","让给","允许"]},{"k":"虚词","s":"项王按剑而跽曰：「客何为者？」","w":"而","a":"表修饰","opts":["表修饰","表转折","表承接","表并列"]},{"k":"古今异义","s":"将军战河北，臣战河南","w":"河北","a":"黄河以北","opts":["黄河以北","河北省","淮河以北","北方地区"]},{"k":"特殊句式","s":"沛公之参乘樊哙者也","w":"","a":"判断句","opts":["判断句","被动句","宾语前置句","定语后置句"]}]},{"t":"屈原列传","a":"司马迁","q":[{"k":"实词","s":"屈平属草稿未定","w":"属","a":"撰写","opts":["撰写","属于","嘱托","连接"]},{"k":"实词","s":"每一令出，平伐其功","w":"伐","a":"夸耀","opts":["夸耀","讨伐","砍伐","攻打"]},{"k":"实词","s":"谗人间之，可谓穷矣","w":"间","a":"离间","opts":["离间","中间","偶尔","秘密地"]},{"k":"实词","s":"短屈原于顷襄王","w":"短","a":"诋毁","opts":["诋毁","短小","缺点","缩短"]},{"k":"虚词","s":"屈平疾王听之不聪也","w":"之","a":"取消句子独立性","opts":["取消句子独立性","代词，他","结构助词，的","动词，到"]},{"k":"虚词","s":"何故怀瑾握瑜，而自令见放为","w":"为","a":"句末语气词，呢","opts":["句末语气词，呢","因为","作为","被"]},{"k":"古今异义","s":"颜色憔悴，形容枯槁","w":"颜色","a":"脸色","opts":["脸色","色彩","容貌","颜料"]},{"k":"古今异义","s":"颜色憔悴，形容枯槁","w":"形容","a":"形体容貌","opts":["形体容貌","描述","样子","神情"]},{"k":"词类活用","s":"明道德之广崇，治乱之条贯","w":"明","a":"形容词作动词，阐明","opts":["形容词作动词，阐明","名词作动词","使动用法","意动用法"]},{"k":"词类活用","s":"皭然泥而不滓者也","w":"泥","a":"名词作动词，沾染污泥","opts":["名词作动词，沾染污泥","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"信而见疑，忠而被谤","w":"","a":"被动句","opts":["被动句","判断句","宾语前置句","定语后置句"]},{"k":"翻译","s":"其存君兴国而欲反覆之，一篇之中三致志焉","w":"","a":"他思念君王、振兴国家，想要扭转局势，一篇文章中多次表达这种意愿","opts":["他思念君王、振兴国家，想要扭转局势，一篇文章中多次表达这种意愿","他保存君主、兴盛国家而想反复这样做，一篇之中三次表达志向","他心存君国想要反复其道，一篇之中再三致意","他挂念君王、振兴国事并想翻转局面，文中三次表露心志"]},{"k":"实词","s":"博闻强志，明于治乱，娴于辞令","w":"娴","a":"熟悉、擅长","opts":["熟悉、擅长","娴静","文雅","美丽"]},{"k":"实词","s":"上官大夫见而欲夺之","w":"夺","a":"强取","opts":["强取","争夺","剥夺","改变"]},{"k":"实词","s":"屈平疾王听之不聪也","w":"疾","a":"痛心","opts":["痛心","疾病","快速","嫉妒"]},{"k":"实词","s":"人穷则反本，故劳苦倦极","w":"反","a":"同「返」，回归","opts":["同「返」，回归","反对","反而","反叛"]},{"k":"虚词","s":"信而见疑，忠而被谤","w":"而","a":"表转折","opts":["表转折","表承接","表修饰","表并列"]},{"k":"虚词","s":"怀王以不知忠臣之分","w":"以","a":"因为","opts":["因为","用","凭借","认为"]},{"k":"古今异义","s":"而设诡辩于怀王之宠姬郑袖","w":"诡辩","a":"骗人的假话","opts":["骗人的假话","诡辩术","奇谈怪论","花言巧语"]},{"k":"词类活用","s":"然亡国破家相随属","w":"亡","a":"使动用法，使……灭亡","opts":["使动用法，使……灭亡","名词作动词","意动用法","形容词作动词"]},{"k":"实词","s":"屈平之作《离骚》，盖自怨生也","w":"盖","a":"大概","opts":["大概","覆盖","因为","原来"]},{"k":"虚词","s":"乃作《怀沙》之赋，于是怀石遂自投汨罗以死","w":"乃","a":"于是","opts":["于是","才","竟然","你"]},{"k":"古今异义","s":"然皆祖屈原之从容辞令","w":"从容","a":"言语举动适度得体","opts":["言语举动适度得体","不慌不忙","从容不迫","委婉含蓄"]},{"k":"特殊句式","s":"兵挫地削，亡其六郡","w":"","a":"被动句","opts":["被动句","判断句","宾语前置句","定语后置句"]}]},{"t":"苏武传","a":"班固","q":[{"k":"实词","s":"少以父任，兄弟并为郎","w":"并","a":"都","opts":["都","合并","并且","吞并"]},{"k":"实词","s":"稍迁至栘中厩监","w":"迁","a":"升迁","opts":["升迁","迁移","放逐","改变"]},{"k":"实词","s":"方欲发使送武等","w":"发","a":"派遣","opts":["派遣","出发","发射","发现"]},{"k":"实词","s":"如惠语以让单于","w":"让","a":"责备","opts":["责备","谦让","让给","允许"]},{"k":"虚词","s":"少以父任，兄弟并为郎","w":"以","a":"凭借","opts":["凭借","因为","用","认为"]},{"k":"虚词","s":"乃幽武置大窖中，绝不饮食","w":"乃","a":"于是","opts":["于是","才","竟然","你"]},{"k":"古今异义","s":"皆为陛下所成就","w":"成就","a":"栽培、提拔","opts":["栽培、提拔","成绩","完成","成功"]},{"k":"古今异义","s":"张胜许之，以货物与常","w":"货物","a":"财物","opts":["财物","商品","运输的货品","礼物"]},{"k":"词类活用","s":"杖汉节牧羊，卧起操持","w":"杖","a":"名词作动词，拄着","opts":["名词作动词，拄着","名词作状语","使动用法","意动用法"]},{"k":"词类活用","s":"天雨雪，武卧啮雪","w":"雨","a":"名词作动词，下","opts":["名词作动词，下","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"见犯乃死，重负国","w":"","a":"被动句","opts":["被动句","判断句","宾语前置句","定语后置句"]},{"k":"翻译","s":"屈节辱命，虽生，何面目以归汉","w":"","a":"污损节操、辜负使命，即使活着，又有什么脸面回到汉朝","opts":["污损节操、辜负使命，即使活着，又有什么脸面回到汉朝","委屈节操、侮辱使命，虽然活着，拿什么脸面回汉朝","使节操受屈、使使命受辱，就算活着，有什么面目归汉","降低节操、辱没使命，即便活着，凭什么回到汉朝"]},{"k":"实词","s":"因厚赂单于，答其善意","w":"赂","a":"赠送财物","opts":["赠送财物","贿赂","讨伐","收买"]},{"k":"实词","s":"汉亦留之以相当","w":"相当","a":"抵押","opts":["抵押","相等","相称","对峙"]},{"k":"实词","s":"会论虞常，欲因此时降武","w":"论","a":"判罪","opts":["判罪","讨论","论述","言论"]},{"k":"实词","s":"扶辇下除，触柱折辕","w":"除","a":"殿阶","opts":["殿阶","除掉","授官","庭院"]},{"k":"虚词","s":"为降虏于蛮夷，何以汝为见","w":"为","a":"动词，做（成为）","opts":["动词，做（成为）","因为","替","被"]},{"k":"虚词","s":"武以始元六年春至京师","w":"以","a":"介词，在","opts":["介词，在","因为","用","凭借"]},{"k":"古今异义","s":"独有女弟二人，两女一男","w":"女弟","a":"妹妹","opts":["妹妹","弟弟","姐姐","女儿"]},{"k":"词类活用","s":"欲因此时降武","w":"降","a":"使动用法，使……投降","opts":["使动用法，使……投降","名词作动词","意动用法","形容词作动词"]}]},{"t":"过秦论","a":"贾谊","q":[{"k":"实词","s":"务耕织，修守战之具","w":"务","a":"致力于","opts":["致力于","事务","务必","事业"]},{"k":"实词","s":"以致天下之士，合从缔交","w":"致","a":"招致、招纳","opts":["招致、招纳","导致","送达","极致"]},{"k":"实词","s":"不爱珍器重宝肥饶之地","w":"爱","a":"吝惜","opts":["吝惜","喜爱","爱护","爱情"]},{"k":"实词","s":"延及孝文王、庄襄王","w":"延","a":"延续到","opts":["延续到","延长","邀请","拖延"]},{"k":"虚词","s":"尝以十倍之地，百万之众，叩关而攻秦","w":"以","a":"用、凭","opts":["用、凭","因为","认为","来"]},{"k":"虚词","s":"秦无亡矢遗镞之费，而天下诸侯已困矣","w":"而","a":"表转折，可是","opts":["表转折，可是","表承接","表修饰","表并列"]},{"k":"古今异义","s":"山东豪俊遂并起而亡秦族矣","w":"山东","a":"崤山以东","opts":["崤山以东","山东省","太行山以东","中原地区"]},{"k":"古今异义","s":"收天下之兵，铸以为金人十二","w":"以为","a":"把……做成","opts":["把……做成","认为","以为","作为"]},{"k":"词类活用","s":"席卷天下，包举宇内","w":"席","a":"名词作状语，像卷席子一样","opts":["名词作状语，像卷席子一样","名词作动词","使动用法","意动用法"]},{"k":"词类活用","s":"会盟而谋弱秦，不爱珍器重宝","w":"弱","a":"使动用法，使……削弱","opts":["使动用法，使……削弱","形容词作动词","意动用法","名词作动词"]},{"k":"特殊句式","s":"收天下之兵，铸以为金人十二","w":"","a":"定语后置句","opts":["定语后置句","宾语前置句","状语后置句","判断句"]},{"k":"翻译","s":"然秦以区区之地，致万乘之势","w":"","a":"然而秦国凭借小小的地盘，获得了天子的权势","opts":["然而秦国凭借小小的地盘，获得了天子的权势","可是秦国用很少的土地，达到万辆兵车的势力","然而秦以狭小之地，招致万乘之国的形势","但是秦国靠着小小的地方，造成万乘的声势"]},{"k":"实词","s":"惠文、武、昭襄蒙故业，因遗策","w":"蒙","a":"继承","opts":["继承","蒙蔽","蒙受","欺骗"]},{"k":"实词","s":"因遗策，南取汉中","w":"因","a":"沿袭","opts":["沿袭","因为","于是","趁机"]},{"k":"实词","s":"叩关而攻秦","w":"叩","a":"攻打","opts":["攻打","敲打","询问","叩头"]},{"k":"实词","s":"九国之师逡巡而不敢进","w":"逡巡","a":"迟疑徘徊","opts":["迟疑徘徊","迅速","巡视","往来"]},{"k":"虚词","s":"商君佐之，内立法度","w":"之","a":"代词，他（秦孝公）","opts":["代词，他（秦孝公）","结构助词，的","取消句子独立性","动词，到"]},{"k":"古今异义","s":"才能不及中人，非有仲尼、墨翟之贤","w":"中人","a":"平常的人","opts":["平常的人","中间的人","人才","中等人家"]},{"k":"词类活用","s":"囊括四海之意，并吞八荒之心","w":"囊","a":"名词作状语，像口袋一样","opts":["名词作状语，像口袋一样","名词作动词","使动用法","意动用法"]},{"k":"特殊句式","s":"良将劲弩守要害之处，信臣精卒陈利兵而谁何","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","判断句"]},{"k":"实词","s":"奋六世之余烈","w":"烈","a":"功业","opts":["功业","猛烈","强烈","烈士"]},{"k":"虚词","s":"以弱天下之民","w":"以","a":"连词，来（表目的）","opts":["连词，来（表目的）","因为","用","认为"]},{"k":"古今异义","s":"伏尸百万，流血漂橹","w":"橹","a":"大盾牌","opts":["大盾牌","船桨","战船","长矛"]},{"k":"特殊句式","s":"仁义不施而攻守之势异也","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","判断句"]}]},{"t":"五代史伶官传序","a":"欧阳修","q":[{"k":"实词","s":"原庄宗之所以得天下","w":"原","a":"推究","opts":["推究","原来","原谅","平原"]},{"k":"实词","s":"与尔三矢，尔其无忘乃父之志","w":"与","a":"给","opts":["给","和","参与","赞成"]},{"k":"实词","s":"及凯旋而纳之","w":"纳","a":"收藏","opts":["收藏","接纳","交纳","贡献"]},{"k":"实词","s":"忧劳可以兴国，逸豫可以亡身","w":"逸豫","a":"安闲享乐","opts":["安闲享乐","犹豫","忧虑","奔跑"]},{"k":"虚词","s":"尔其无忘乃父之志","w":"其","a":"表祈使，一定","opts":["表祈使，一定","代词，他的","表推测，大概","表反问，难道"]},{"k":"虚词","s":"尔其无忘乃父之志","w":"乃","a":"你的","opts":["你的","于是","才","竟然"]},{"k":"古今异义","s":"则遣从事以一少牢告庙","w":"从事","a":"官名，属官","opts":["官名，属官","做某事","随从","仆人"]},{"k":"古今异义","s":"岂非人事哉","w":"人事","a":"人的作为","opts":["人的作为","人事工作","人力","命运"]},{"k":"词类活用","s":"函梁君臣之首，入于太庙","w":"函","a":"名词作动词，用木匣装","opts":["名词作动词，用木匣装","名词作状语","使动用法","意动用法"]},{"k":"词类活用","s":"一夫夜呼，乱者四应","w":"夜","a":"名词作状语，在夜里","opts":["名词作状语，在夜里","名词作动词","使动用法","意动用法"]},{"k":"特殊句式","s":"梁，吾仇也","w":"","a":"判断句","opts":["判断句","被动句","宾语前置句","定语后置句"]},{"k":"翻译","s":"忧劳可以兴国，逸豫可以亡身，自然之理也","w":"","a":"忧虑辛劳可以使国家兴盛，安闲享乐可以使自身灭亡，这是自然的道理","opts":["忧虑辛劳可以使国家兴盛，安闲享乐可以使自身灭亡，这是自然的道理","忧愁劳苦能够兴办国家，安逸享乐能够死亡自身，这是自然的道理","忧患勤劳可以使国家兴旺，放纵安乐可以使自身消亡，本是自然的常理","忧虑操劳能振兴国家，贪图安逸会丧失生命，这是必然的规律"]},{"k":"实词","s":"方其系燕父子以组","w":"系","a":"捆绑","opts":["捆绑","关系","系统","牵挂"]},{"k":"实词","s":"方其系燕父子以组","w":"组","a":"绳索","opts":["绳索","组织","编织","纽带"]},{"k":"实词","s":"抑本其成败之迹","w":"迹","a":"事迹、过程","opts":["事迹、过程","足迹","痕迹","迹象"]},{"k":"实词","s":"其意气之盛，可谓壮哉","w":"盛","a":"旺盛","opts":["旺盛","盛大","众多","丰富"]},{"k":"虚词","s":"方其系燕父子以组","w":"其","a":"代词，他（庄宗）","opts":["代词，他（庄宗）","表推测，大概","表反问，难道","表祈使，一定"]},{"k":"虚词","s":"方其系燕父子以组","w":"以","a":"介词，用","opts":["介词，用","因为","认为","来"]},{"k":"词类活用","s":"负而前驱，及凯旋而纳之","w":"前","a":"名词作状语，向前","opts":["名词作状语，向前","名词作动词","使动用法","意动用法"]},{"k":"特殊句式","s":"请其矢，盛以锦囊，负而前驱","w":"","a":"状语后置句","opts":["状语后置句","定语后置句","宾语前置句","被动句"]}]},{"t":"陈情表","a":"李密","q":[{"k":"实词","s":"臣以险衅，夙遭闵凶","w":"险衅","a":"命运坎坷","opts":["命运坎坷","危险","挑衅","险要"]},{"k":"实词","s":"祖母刘愍臣孤弱，躬亲抚养","w":"愍","a":"怜惜","opts":["怜惜","悲痛","安慰","担忧"]},{"k":"实词","s":"寻蒙国恩，除臣洗马","w":"除","a":"授官","opts":["授官","消除","台阶","除去"]},{"k":"实词","s":"诏书切峻，责臣逋慢","w":"逋慢","a":"逃避、怠慢","opts":["逃避、怠慢","拖欠","缓慢","逃亡"]},{"k":"虚词","s":"臣以险衅，夙遭闵凶","w":"以","a":"因为","opts":["因为","用","凭借","认为"]},{"k":"虚词","s":"州司临门，急于星火","w":"于","a":"介词，比","opts":["介词，比","介词，在","介词，从","介词，被"]},{"k":"古今异义","s":"臣欲奉诏奔驰，则刘病日笃","w":"奔驰","a":"奔走效劳","opts":["奔走效劳","快速行驶","骑马飞奔","奔波赶路"]},{"k":"古今异义","s":"臣之辛苦，非独蜀之人士所见明知","w":"辛苦","a":"辛酸苦楚","opts":["辛酸苦楚","劳累","辛苦劳作","艰难"]},{"k":"词类活用","s":"臣欲奉诏奔驰，则刘病日笃","w":"日","a":"名词作状语，一天天地","opts":["名词作状语，一天天地","名词作动词","使动用法","意动用法"]},{"k":"词类活用","s":"臣具以表闻，辞不就职","w":"闻","a":"使动用法，使……知道","opts":["使动用法，使……知道","名词作动词","意动用法","形容词作动词"]},{"k":"特殊句式","s":"今臣亡国贱俘，至微至陋","w":"","a":"判断句","opts":["判断句","被动句","宾语前置句","定语后置句"]},{"k":"翻译","s":"臣无祖母，无以至今日；祖母无臣，无以终余年","w":"","a":"我如果没有祖母，就没有办法活到今天；祖母如果没有我，就没有办法度过余生","opts":["我如果没有祖母，就没有办法活到今天；祖母如果没有我，就没有办法度过余生","我没有祖母，不能到今天；祖母没有我，不能过完剩下的岁月","臣无祖母则无法活到今日，祖母无臣则无法终老残年","我失去祖母，就活不到今天；祖母失去我，就过不完晚年"]},{"k":"实词","s":"臣以险衅，夙遭闵凶","w":"夙","a":"早（指幼年）","opts":["早（指幼年）","早晨","向来","旧时"]},{"k":"实词","s":"门衰祚薄，晚有儿息","w":"祚","a":"福分","opts":["福分","家族","寿命","爵位"]},{"k":"实词","s":"而刘夙婴疾病，常在床蓐","w":"婴","a":"缠绕（被……缠住）","opts":["缠绕（被……缠住）","婴儿","触犯","照顾"]},{"k":"实词","s":"但以刘日薄西山，气息奄奄","w":"薄","a":"迫近","opts":["迫近","单薄","浅薄","轻视"]},{"k":"虚词","s":"臣具以表闻，辞不就职","w":"以","a":"介词，用","opts":["介词，用","因为","认为","凭借"]},{"k":"虚词","s":"臣之进退，实为狼狈","w":"之","a":"取消句子独立性","opts":["取消句子独立性","代词，我","结构助词，的","动词，到"]},{"k":"古今异义","s":"零丁孤苦，至于成立","w":"成立","a":"成人自立","opts":["成人自立","建立","成功","创立"]},{"k":"特殊句式","s":"是臣尽节于陛下之日长，报养刘之日短也","w":"","a":"状语后置句","opts":["状语后置句","定语后置句","宾语前置句","被动句"]}]},{"t":"归去来兮辞","a":"陶渊明","q":[{"k":"实词","s":"既自以心为形役，奚惆怅而独悲","w":"役","a":"役使","opts":["役使","服役","差役","战役"]},{"k":"实词","s":"悟已往之不谏，知来者之可追","w":"谏","a":"挽回","opts":["挽回","劝谏","规劝","进谏"]},{"k":"实词","s":"策扶老以流憩，时矫首而遐观","w":"策","a":"拄着","opts":["拄着","鞭策","计策","马鞭"]},{"k":"实词","s":"善万物之得时，感吾生之行休","w":"善","a":"羡慕","opts":["羡慕","善良","擅长","赞许"]},{"k":"虚词","s":"既自以心为形役","w":"以","a":"介词，把","opts":["介词，把","因为","用","认为"]},{"k":"虚词","s":"觉今是而昨非","w":"而","a":"表并列","opts":["表并列","表转折","表承接","表修饰"]},{"k":"古今异义","s":"悦亲戚之情话，乐琴书以消忧","w":"亲戚","a":"内外亲属","opts":["内外亲属","旁系血亲","朋友","乡邻"]},{"k":"古今异义","s":"悦亲戚之情话，乐琴书以消忧","w":"情话","a":"知心话","opts":["知心话","恋人的私语","闲话","家常话"]},{"k":"词类活用","s":"悦亲戚之情话，乐琴书以消忧","w":"悦","a":"意动用法，以……为喜悦","opts":["意动用法，以……为喜悦","使动用法","形容词作动词","名词作动词"]},{"k":"词类活用","s":"乐琴书以消忧","w":"琴","a":"名词作动词，弹琴","opts":["名词作动词，弹琴","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"复驾言兮焉求","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","判断句"]},{"k":"翻译","s":"聊乘化以归尽，乐夫天命复奚疑","w":"","a":"姑且顺随自然的变化走到生命尽头，乐天安命，还有什么可疑虑的呢","opts":["姑且顺随自然的变化走到生命尽头，乐天安命，还有什么可疑虑的呢","姑且趁着变化走到尽头，乐于天命又怀疑什么呢","聊且顺应造化归于尽头，乐天知命还有什么疑惑","暂且乘着自然变化了此一生，安于天命又何必犹疑"]},{"k":"实词","s":"田园将芜胡不归","w":"胡","a":"为什么","opts":["为什么","胡人","胡乱","何时"]},{"k":"实词","s":"问征夫以前路，恨晨光之熹微","w":"征","a":"行人","opts":["行人","征伐","征召","征求"]},{"k":"实词","s":"恨晨光之熹微","w":"熹","a":"微弱","opts":["微弱","明亮","温暖","刺眼"]},{"k":"实词","s":"策扶老以流憩，时矫首而遐观","w":"憩","a":"休息","opts":["休息","游荡","居住","行走"]},{"k":"虚词","s":"问征夫以前路","w":"以","a":"介词，拿、用","opts":["介词，拿、用","因为","认为","来"]},{"k":"虚词","s":"乃瞻衡宇，载欣载奔","w":"乃","a":"于是","opts":["于是","才","竟然","你"]},{"k":"古今异义","s":"寻程氏妹丧于武昌，情在骏奔","w":"寻","a":"不久","opts":["不久","寻找","寻求","探索"]},{"k":"词类活用","s":"或命巾车，或棹孤舟","w":"棹","a":"名词作动词，划（船）","opts":["名词作动词，划（船）","名词作状语","使动用法","意动用法"]}]},{"t":"种树郭橐驼传","a":"柳宗元","q":[{"k":"实词","s":"病偻，隆然伏行","w":"偻","a":"脊背弯曲","opts":["脊背弯曲","疾病","瘦弱","矮小"]},{"k":"实词","s":"且硕茂，早实以蕃","w":"蕃","a":"多","opts":["多","茂盛","繁殖","繁重"]},{"k":"实词","s":"吾小人辍飧饔以劳吏者","w":"辍","a":"停止","opts":["停止","继续","舍弃","供给"]},{"k":"实词","s":"官命促尔耕，勖尔植","w":"勖","a":"勉励","opts":["勉励","督促","命令","告诫"]},{"k":"虚词","s":"以子之道，移之官理，可乎","w":"以","a":"介词，把","opts":["介词，把","因为","认为","来"]},{"k":"虚词","s":"旦视而暮抚，已去而复顾","w":"而","a":"表并列","opts":["表并列","表转折","表承接","表修饰"]},{"k":"古今异义","s":"既然已，勿动勿虑，去不复顾","w":"既然","a":"已经这样","opts":["已经这样","表因果的连词","然后","之后"]},{"k":"古今异义","s":"不抑耗其实而已，非有能早而蕃之也","w":"其实","a":"它的果实","opts":["它的果实","实际上","它的真实","真实情况"]},{"k":"词类活用","s":"爪其肤以验其生枯","w":"爪","a":"名词作动词，用指甲掐","opts":["名词作动词，用指甲掐","名词作状语","使动用法","意动用法"]},{"k":"词类活用","s":"且硕茂，早实以蕃","w":"实","a":"名词作动词，结果实","opts":["名词作动词，结果实","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"又何以蕃吾生而安吾性耶","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","判断句"]},{"k":"翻译","s":"橐驼非能使木寿且孳也，能顺木之天以致其性焉尔","w":"","a":"我郭橐驼并不能使树木活得长久而且繁殖得快，只是能顺应树木的天性，让它按照自己的习性生长罢了","opts":["我郭橐驼并不能使树木活得长久而且繁殖得快，只是能顺应树木的天性，让它按照自己的习性生长罢了","橐驼不能使树木长寿又多子，只能顺着树木的天性来达到它的本性","我并不能让树活得久、长得快，只是顺应树木的自然而穷尽它的天性","郭橐驼并非能让树木长寿繁育，只是能顺着树木的天性来施展它的本性"]},{"k":"实词","s":"病偻，隆然伏行，有类橐驼者","w":"病","a":"患（病）","opts":["患（病）","疾病","缺点","责备"]},{"k":"实词","s":"视驼所种树，或移徙，无不活","w":"移徙","a":"移植","opts":["移植","搬家","迁徙","迁移"]},{"k":"实词","s":"其实仇之，故不我若也","w":"若","a":"比得上","opts":["比得上","像","如果","你"]},{"k":"实词","s":"摇其本以观其疏密","w":"本","a":"树根","opts":["树根","本来","根本","树干"]},{"k":"虚词","s":"而木之性日以离矣","w":"以","a":"连词，表修饰","opts":["连词，表修饰","因为","用","认为"]},{"k":"古今异义","s":"以子之道，移之官理，可乎","w":"官理","a":"做官治民","opts":["做官治民","官场道理","官府","官吏"]},{"k":"词类活用","s":"非有能早而蕃之也","w":"蕃","a":"使动用法，使……繁多","opts":["使动用法，使……繁多","形容词作动词","意动用法","名词作动词"]},{"k":"特殊句式","s":"理，非吾业也","w":"","a":"判断句","opts":["判断句","被动句","宾语前置句","定语后置句"]}]},{"t":"石钟山记","a":"苏轼","q":[{"k":"实词","s":"微风鼓浪，水石相搏","w":"鼓","a":"吹起、激起","opts":["吹起、激起","敲鼓","鼓动","鼓励"]},{"k":"实词","s":"水石相搏，声如洪钟","w":"搏","a":"撞击","opts":["撞击","搏斗","捕捉","拼搏"]},{"k":"实词","s":"余自齐安舟行适临汝","w":"适","a":"到、往","opts":["到、往","适合","恰好","舒适"]},{"k":"实词","s":"盖叹郦元之简，而笑李渤之陋也","w":"盖","a":"大概","opts":["大概","覆盖","因为","原来"]},{"k":"虚词","s":"余方心动欲还，而大声发于水上","w":"而","a":"表转折","opts":["表转折","表承接","表修饰","表并列"]},{"k":"虚词","s":"而大声发于水上，噌吰如钟鼓不绝","w":"于","a":"介词，从","opts":["介词，从","介词，在","介词，比","介词，被"]},{"k":"古今异义","s":"自以为得其实","w":"其实","a":"事情的真相","opts":["事情的真相","实际上","它的果实","真实"]},{"k":"古今异义","s":"空中而多窍，与风水相吞吐","w":"空中","a":"中间是空的","opts":["中间是空的","天空中","空洞","空中楼阁"]},{"k":"词类活用","s":"虽大风浪不能鸣也","w":"鸣","a":"使动用法，使……发出声响","opts":["使动用法，使……发出声响","名词作动词","意动用法","形容词作动词"]},{"k":"词类活用","s":"余自齐安舟行适临汝","w":"舟","a":"名词作状语，乘船","opts":["名词作状语，乘船","名词作动词","使动用法","意动用法"]},{"k":"特殊句式","s":"石之铿然有声者，所在皆是也","w":"","a":"定语后置句","opts":["定语后置句","宾语前置句","状语后置句","被动句"]},{"k":"翻译","s":"事不目见耳闻，而臆断其有无，可乎","w":"","a":"事情不亲眼看到、亲耳听到，就凭主观想象推断它的有无，可以吗","opts":["事情不亲眼看到、亲耳听到，就凭主观想象推断它的有无，可以吗","事情不用眼睛看耳朵听，却凭猜想判断它有还是没有，行吗","做事不亲眼见亲耳听，就随意断定其有无，能行吗","凡事不目见耳闻，便主观推断有无，这样可以吗"]},{"k":"实词","s":"至唐李渤始访其遗踪","w":"访","a":"探寻","opts":["探寻","拜访","访问","询问"]},{"k":"实词","s":"于乱石间择其一二扣之","w":"扣","a":"敲击","opts":["敲击","扣留","扣除","纽扣"]},{"k":"实词","s":"硿硿焉，余固笑而不信也","w":"固","a":"本来","opts":["本来","坚固","顽固","一定"]},{"k":"实词","s":"噌吰如钟鼓不绝","w":"绝","a":"停止","opts":["停止","断绝","极","横渡"]},{"k":"虚词","s":"硿硿焉，余固笑而不信也","w":"焉","a":"形容词词尾，……的样子","opts":["形容词词尾，……的样子","兼词，于此","怎么","语气词"]},{"k":"虚词","s":"而陋者乃以斧斤考击而求之","w":"乃","a":"竟然","opts":["竟然","于是","才","你的"]},{"k":"古今异义","s":"而陋者乃以斧斤考击而求之","w":"斧斤","a":"斧头（斤也是斧）","opts":["斧头（斤也是斧）","斧头和斤两","工具","刀斧"]},{"k":"词类活用","s":"事不目见耳闻，而臆断其有无","w":"目","a":"名词作状语，用眼睛","opts":["名词作状语，用眼睛","名词作动词","使动用法","意动用法"]}]},{"t":"《论语》十二章","a":"《论语》","q":[{"k":"实词","s":"敏于事而慎于言","w":"敏","a":"勤勉","opts":["勤勉","敏捷","聪明","灵敏"]},{"k":"实词","s":"君子喻于义，小人喻于利","w":"喻","a":"明白、通晓","opts":["明白、通晓","比喻","说明","告诉"]},{"k":"实词","s":"贼夫人之子","w":"贼","a":"害","opts":["害","盗贼","贼人","偷窃"]},{"k":"实词","s":"质胜文则野，文胜质则史","w":"质","a":"质朴","opts":["质朴","质量","本质","人质"]},{"k":"虚词","s":"人而不仁，如礼何","w":"而","a":"表假设，如果","opts":["表假设，如果","表转折","表承接","表并列"]},{"k":"虚词","s":"君子喻于义，小人喻于利","w":"于","a":"在……方面","opts":["在……方面","介词，从","介词，比","介词，被"]},{"k":"古今异义","s":"质胜文则野，文胜质则史","w":"文","a":"文采（外在修饰）","opts":["文采（外在修饰）","文章","文字","文化"]},{"k":"古今异义","s":"小子何莫学夫《诗》","w":"小子","a":"老师对学生的称呼","opts":["老师对学生的称呼","小男孩","晚辈","孩子"]},{"k":"词类活用","s":"迩之事父，远之事君","w":"事","a":"名词作动词，侍奉","opts":["名词作动词，侍奉","名词作状语","使动用法","意动用法"]},{"k":"词类活用","s":"见不贤而内自省也","w":"内","a":"名词作状语，在心里","opts":["名词作状语，在心里","名词作动词","使动用法","意动用法"]},{"k":"特殊句式","s":"仁以为己任，不亦重乎","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","判断句"]},{"k":"翻译","s":"知者不惑，仁者不忧，勇者不惧","w":"","a":"有智慧的人不会迷惑，有仁德的人不会忧愁，勇敢的人不会畏惧","opts":["有智慧的人不会迷惑，有仁德的人不会忧愁，勇敢的人不会畏惧","知道的人不迷惑，仁爱的人不忧愁，勇敢的人不害怕","有知识的人不困惑，有仁心的人不忧虑，有勇气的人不恐惧","智者不疑惑，仁者不担忧，勇者不畏缩"]},{"k":"实词","s":"就有道而正焉，可谓好学也已","w":"就","a":"靠近","opts":["靠近","完成","成就","就是"]},{"k":"实词","s":"诗可以兴，可以观，可以群，可以怨","w":"兴","a":"激发（感发意志）","opts":["激发（感发意志）","兴起","兴盛","流行"]},{"k":"实词","s":"迩之事父，远之事君","w":"迩","a":"近","opts":["近","远","疏远","将来"]},{"k":"实词","s":"知者不惑，仁者不忧","w":"知","a":"同「智」，智慧","opts":["同「智」，智慧","知道","知识","了解"]},{"k":"虚词","s":"其恕乎！己所不欲，勿施于人","w":"其","a":"表推测，大概","opts":["表推测，大概","代词，他","表反问，难道","表祈使，一定"]},{"k":"虚词","s":"小子何莫学夫《诗》","w":"夫","a":"指示代词，那","opts":["指示代词，那","成年男子","丈夫","语气词"]},{"k":"古今异义","s":"文质彬彬，然后君子","w":"然后","a":"这样之后","opts":["这样之后","表承接的连词","紧接着","随后"]},{"k":"特殊句式","s":"敏于事而慎于言，就有道而正焉","w":"","a":"状语后置句","opts":["状语后置句","定语后置句","宾语前置句","被动句"]}]},{"t":"大学之道","a":"《礼记》","q":[{"k":"实词","s":"致知在格物","w":"格","a":"推究","opts":["推究","格局","纠正","阻挡"]},{"k":"实词","s":"虑而后能得","w":"得","a":"收获（达到至善）","opts":["收获（达到至善）","得到","能够","得意"]},{"k":"实词","s":"物有本末，事有终始","w":"末","a":"树的枝梢（次要部分）","opts":["树的枝梢（次要部分）","末尾","粉末","最后"]},{"k":"实词","s":"自天子以至于庶人","w":"庶人","a":"平民","opts":["平民","众多的人","官员","仆人"]},{"k":"虚词","s":"古之欲明明德于天下者","w":"者","a":"……的人","opts":["……的人","表停顿","表判断","……的原因"]},{"k":"虚词","s":"古之欲明明德于天下者","w":"于","a":"介词，在","opts":["介词，在","介词，从","介词，比","介词，被"]},{"k":"古今异义","s":"大学之道，在明明德","w":"大学","a":"大人之学（博大高深的学问）","opts":["大人之学（博大高深的学问）","高等学校","大学问","太学"]},{"k":"古今异义","s":"致知在格物","w":"格物","a":"推究事物的原理","opts":["推究事物的原理","分辨物品","格斗","纠正事物"]},{"k":"词类活用","s":"大学之道，在明明德（第一个「明」）","w":"明","a":"形容词作动词，彰明","opts":["形容词作动词，彰明","名词作动词","使动用法","意动用法"]},{"k":"词类活用","s":"欲齐其家者，先修其身","w":"齐","a":"使动用法，使……整齐","opts":["使动用法，使……整齐","形容词作动词","意动用法","名词作动词"]},{"k":"特殊句式","s":"古之欲明明德于天下者","w":"","a":"状语后置句","opts":["状语后置句","定语后置句","宾语前置句","被动句"]},{"k":"翻译","s":"物格而后知至，知至而后意诚","w":"","a":"事物的原理推究明白后，知识就能获得；知识获得后，意念就能真诚","opts":["事物的原理推究明白后，知识就能获得；知识获得后，意念就能真诚","事物格除之后知识才来，知识来了意念才诚","格物之后才知到来，知到来之后意念才真诚","推究事物而后获得知识，获得知识而后使心意真诚"]},{"k":"实词","s":"静而后能安，安而后能虑","w":"安","a":"性情安和","opts":["性情安和","安定","安全","安置"]},{"k":"实词","s":"自天子以至于庶人，壹是皆以修身为本","w":"壹是","a":"一概、一律","opts":["一概、一律","一个","统一","专一"]},{"k":"实词","s":"其所厚者薄，而其所薄者厚","w":"厚","a":"重视","opts":["重视","深厚","丰厚","厚道"]},{"k":"实词","s":"此谓诚于中，形于外","w":"形","a":"表现","opts":["表现","形状","形成","形体"]},{"k":"虚词","s":"其所厚者薄，而其所薄者厚","w":"所","a":"……的（人或事）","opts":["……的（人或事）","处所","被动标志","大约"]},{"k":"虚词","s":"知止而后有定，定而后能静","w":"而后","a":"然后、之后","opts":["然后、之后","然而","以后","后来"]},{"k":"词类活用","s":"欲诚其意者，先致其知","w":"诚","a":"使动用法，使……真诚","opts":["使动用法，使……真诚","形容词作动词","意动用法","名词作动词"]},{"k":"特殊句式","s":"德者，本也；财者，末也","w":"","a":"判断句","opts":["判断句","被动句","宾语前置句","定语后置句"]}]},{"t":"人皆有不忍人之心","a":"《孟子》","q":[{"k":"实词","s":"皆有怵惕恻隐之心","w":"怵惕","a":"惊恐","opts":["惊恐","警惕","悲伤","怜惜"]},{"k":"实词","s":"非所以内交于孺子之父母也","w":"内交","a":"结交","opts":["结交","内部交往","内心交好","交纳"]},{"k":"实词","s":"非所以要誉于乡党朋友也","w":"要誉","a":"求取名誉","opts":["求取名誉","要求荣誉","重视名誉","邀请称赞"]},{"k":"实词","s":"贼其君者也","w":"贼","a":"伤害","opts":["伤害","盗贼","贼人","偷窃"]},{"k":"虚词","s":"非所以内交于孺子之父母也","w":"于","a":"介词，跟","opts":["介词，跟","介词，在","介词，比","介词，被"]},{"k":"虚词","s":"由是观之，无恻隐之心，非人也","w":"之","a":"代词，指代前面的事","opts":["代词，指代前面的事","结构助词，的","取消句子独立性","动词，到"]},{"k":"古今异义","s":"非所以内交于孺子之父母也","w":"所以","a":"用来……的（方式）","opts":["用来……的（方式）","表结果的连词","因此","之所以"]},{"k":"古今异义","s":"非所以要誉于乡党朋友也","w":"乡党","a":"同乡的人","opts":["同乡的人","乡里的党派","乡绅","同僚"]},{"k":"词类活用","s":"知皆扩而充之矣","w":"充","a":"使动用法，使……充实","opts":["使动用法，使……充实","形容词作动词","意动用法","名词作动词"]},{"k":"词类活用","s":"苟能充之，足以保四海","w":"保","a":"使动用法，使……安定","opts":["使动用法，使……安定","形容词作动词","意动用法","名词作动词"]},{"k":"特殊句式","s":"无恻隐之心，非人也","w":"","a":"判断句","opts":["判断句","被动句","宾语前置句","状语后置句"]},{"k":"翻译","s":"以不忍人之心，行不忍人之政，治天下可运之掌上","w":"","a":"凭着不忍伤害别人的心，施行不忍伤害别人的政治，治理天下就可以像在手掌上运转东西一样容易","opts":["凭着不忍伤害别人的心，施行不忍伤害别人的政治，治理天下就可以像在手掌上运转东西一样容易","用不忍之心，行不忍之政，治理天下可以放在手掌上运转","以不忍人之心推行不忍人之政，治天下如同在掌中转动","拿不忍心对待别人的心，做不忍心对待别人的事，治天下就能在手上运转"]},{"k":"实词","s":"今人乍见孺子将入于井","w":"乍","a":"忽然","opts":["忽然","初次","刚刚","偶然"]},{"k":"实词","s":"恻隐之心，仁之端也","w":"端","a":"发端、萌芽","opts":["发端、萌芽","端正","顶端","端点"]},{"k":"实词","s":"辞让之心，礼之端也","w":"辞","a":"推辞","opts":["推辞","言辞","告别","辞退"]},{"k":"实词","s":"不足以事父母，不足以保妻子","w":"事","a":"侍奉","opts":["侍奉","事情","从事","事故"]},{"k":"虚词","s":"非恶其声而然也","w":"其","a":"代词，那（孩子）","opts":["代词，那（孩子）","表推测，大概","表反问，难道","表祈使，一定"]},{"k":"虚词","s":"有是四端而自谓不能者，自贼者也","w":"而","a":"表转折","opts":["表转折","表承接","表修饰","表并列"]},{"k":"古今异义","s":"今人乍见孺子将入于井","w":"孺子","a":"小孩","opts":["小孩","儒家弟子","学生","孩童"]},{"k":"词类活用","s":"非所以内交于孺子之父母也","w":"内","a":"名词作动词，结交","opts":["名词作动词，结交","名词作状语","使动用法","意动用法"]}]},{"t":"《老子》四章","a":"《老子》","q":[{"k":"实词","s":"三十辐共一毂","w":"毂","a":"车轮的中心部位","opts":["车轮的中心部位","车轴","车厢","车辕"]},{"k":"实词","s":"埏埴以为器，当其无，有器之用","w":"埏埴","a":"揉和黏土","opts":["揉和黏土","烧制陶器","陶器","搅拌泥浆"]},{"k":"实词","s":"凿户牖以为室","w":"凿","a":"开凿","opts":["开凿","挖掘","孔洞","穿凿"]},{"k":"实词","s":"自矜者不长","w":"矜","a":"夸耀","opts":["夸耀","矜持","怜悯","庄重"]},{"k":"虚词","s":"埏埴以为器","w":"以","a":"介词，把","opts":["介词，把","因为","认为","凭借"]},{"k":"虚词","s":"民之从事，常于几成而败之","w":"之","a":"取消句子独立性","opts":["取消句子独立性","代词，它","结构助词，的","动词，到"]},{"k":"古今异义","s":"跨者不行","w":"不行","a":"走不远","opts":["走不远","不可以","不行走","不被认可"]},{"k":"古今异义","s":"民之从事，常于几成而败之","w":"从事","a":"做事","opts":["做事","从事某种职业","跟随","参与"]},{"k":"词类活用","s":"其未兆易谋","w":"兆","a":"名词作动词，显露迹象","opts":["名词作动词，显露迹象","名词作状语","使动用法","意动用法"]},{"k":"词类活用","s":"不贵难得之货","w":"贵","a":"意动用法，以……为贵","opts":["意动用法，以……为贵","形容词作动词","使动用法","名词作动词"]},{"k":"特殊句式","s":"自见者不明，自是者不彰","w":"","a":"宾语前置句","opts":["宾语前置句","定语后置句","状语后置句","判断句"]},{"k":"翻译","s":"合抱之木，生于毫末；九层之台，起于累土","w":"","a":"合抱的大树，生长于细小的萌芽；九层的高台，兴起于一筐土","opts":["合抱的大树，生长于细小的萌芽；九层的高台，兴起于一筐土","两人合抱的树，从毫毛的末端长出；九层的高台，从累土开始","粗大的树木生于细小的萌芽，九层的高台起于一筐泥土","合抱粗的木头，生于毫末之间；九层高的台子，起于堆积的土"]},{"k":"实词","s":"三十辐共一毂，当其无，有车之用","w":"辐","a":"车辐（车轮上的辐条）","opts":["车辐（车轮上的辐条）","车轴","车厢","车辕"]},{"k":"实词","s":"凿户牖以为室，当其无，有室之用","w":"户牖","a":"门窗","opts":["门窗","窗户","门板","房屋"]},{"k":"实词","s":"自伐者无功，自矜者不长","w":"伐","a":"夸耀","opts":["夸耀","讨伐","砍伐","攻打"]},{"k":"实词","s":"物或恶之，故有道者不处","w":"恶","a":"厌恶","opts":["厌恶","凶恶","丑陋","怎么"]},{"k":"虚词","s":"其安易持，其未兆易谋","w":"其","a":"代词，它（事物）","opts":["代词，它（事物）","表推测，大概","表反问，难道","表祈使，一定"]},{"k":"虚词","s":"以辅万物之自然而不敢为","w":"以","a":"连词，来（表目的）","opts":["连词，来（表目的）","因为","认为","凭借"]},{"k":"古今异义","s":"是以圣人无为，故无败","w":"无为","a":"顺应自然，不妄为","opts":["顺应自然，不妄为","什么都不做","没有作为","无所事事"]},{"k":"特殊句式","s":"为之于未有，治之于未乱","w":"","a":"状语后置句","opts":["状语后置句","定语后置句","宾语前置句","被动句"]}]},{"t":"五石之瓠","a":"《庄子》","q":[{"k":"实词","s":"魏王贻我大瓠之种","w":"瓠","a":"葫芦","opts":["葫芦","瓜","瓢","种子"]},{"k":"实词","s":"吾为其无用而掊之","w":"掊","a":"击破","opts":["击破","抛弃","批评","挖掘"]},{"k":"实词","s":"今一朝而鬻技百金","w":"鬻","a":"卖","opts":["卖","买","炫耀","求取"]},{"k":"实词","s":"世世以洴澼絖为事","w":"洴澼絖","a":"在水中漂洗丝絮","opts":["在水中漂洗丝絮","纺织","染色","缝补"]},{"k":"虚词","s":"夫子固拙于用大矣","w":"于","a":"在……方面","opts":["在……方面","介词，从","介词，比","介词，被"]},{"k":"虚词","s":"以说吴王","w":"以","a":"介词，用","opts":["介词，用","因为","认为","来"]},{"k":"古今异义","s":"越有难，吴王使之将","w":"难","a":"发难（军事行动）","opts":["发难（军事行动）","困难","灾难","责难"]},{"k":"古今异义","s":"宋人有善为不龟手之药者","w":"龟","a":"同「皲」，皮肤冻裂","opts":["同「皲」，皮肤冻裂","乌龟","龟甲","龟缩"]},{"k":"词类活用","s":"我树之成而实五石","w":"实","a":"名词作动词，结出果实（容纳）","opts":["名词作动词，结出果实（容纳）","名词作状语","使动用法","意动用法"]},{"k":"词类活用","s":"夫子固拙于用大矣","w":"大","a":"形容词作名词，大的东西","opts":["形容词作名词，大的东西","名词作动词","使动用法","意动用法"]},{"k":"特殊句式","s":"宋人有善为不龟手之药者","w":"","a":"定语后置句","opts":["定语后置句","宾语前置句","状语后置句","判断句"]},{"k":"翻译","s":"能不龟手一也，或以封，或不免于洴澼絖，则所用之异也","w":"","a":"能使手不冻裂，药方是一样的，有人靠它得到封赏，有人却免不了漂洗丝絮，这是使用的方法不同","opts":["能使手不冻裂，药方是一样的，有人靠它得到封赏，有人却免不了漂洗丝絮，这是使用的方法不同","使手不冻裂是一样的，有人因此受封，有人不免于漂絮，是用法的差异","能不冻手是一样的，有人用它获封，有人免不了漂洗丝絮，这是所用的不同","让手不皲裂是一样的，有人因此得封地，有人仍要漂洗丝絮，是使用的地方不同"]},{"k":"实词","s":"魏王贻我大瓠之种，我树之成而实五石","w":"石","a":"容量单位（十斗为一石）","opts":["容量单位（十斗为一石）","石头","重量单位","庞大"]},{"k":"实词","s":"则瓠落无所容","w":"瓠落","a":"宽大空廓","opts":["宽大空廓","坠落","空荡","瓜落"]},{"k":"实词","s":"非不呺然大也，吾为其无用而掊之","w":"呺然","a":"大而中空","opts":["大而中空","咆哮","愤怒","轻飘"]},{"k":"实词","s":"越有难，吴王使之将","w":"将","a":"率领军队","opts":["率领军队","将要","将军","将近"]},{"k":"虚词","s":"吾为其无用而掊之","w":"为","a":"因为","opts":["因为","替","作为","被"]},{"k":"虚词","s":"我树之成而实五石","w":"之","a":"代词，它（葫芦）","opts":["代词，它（葫芦）","结构助词，的","取消句子独立性","动词，到"]},{"k":"古今异义","s":"请买其方百金","w":"方","a":"药方","opts":["药方","方向","方法","地方"]},{"k":"词类活用","s":"裂地而封之","w":"封","a":"名词作动词，封赏","opts":["名词作动词，封赏","名词作状语","使动用法","意动用法"]}]},{"t":"兼爱","a":"《墨子》","q":[{"k":"实词","s":"当察乱何自起","w":"当","a":"同「尝」，尝试","opts":["同「尝」，尝试","应当","担当","面对"]},{"k":"实词","s":"故攻异国以利其国","w":"攻","a":"攻伐","opts":["攻伐","批评","治理","防守"]},{"k":"实词","s":"亏父而自利","w":"亏","a":"损害","opts":["损害","亏损","欠缺","亏欠"]},{"k":"实词","s":"恶得不禁恶而劝爱","w":"劝","a":"鼓励","opts":["鼓励","劝说","劝阻","规劝"]},{"k":"虚词","s":"焉能治之","w":"焉","a":"怎么","opts":["怎么","哪里","于此","语气词"]},{"k":"虚词","s":"当察乱何自起","w":"自","a":"介词，从","opts":["介词，从","自己","亲自","自然"]},{"k":"古今异义","s":"大夫各爱其家","w":"大夫","a":"官职名","opts":["官职名","医生","士人","老者"]},{"k":"古今异义","s":"大夫各爱其家","w":"家","a":"卿大夫的封地","opts":["卿大夫的封地","家庭","家族","住宅"]},{"k":"词类活用","s":"故攻异国以利其国","w":"利","a":"使动用法，使……获利","opts":["使动用法，使……获利","名词作动词","意动用法","形容词作动词"]},{"k":"词类活用","s":"是以不惮举其身以贼人之身","w":"贼","a":"名词作动词，伤害","opts":["名词作动词，伤害","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"圣人以治天下为事者也","w":"","a":"判断句","opts":["判断句","被动句","宾语前置句","定语后置句"]},{"k":"翻译","s":"故天下兼相爱则治，交相恶则乱","w":"","a":"所以天下人互相爱护就安定，互相厌恶就混乱","opts":["所以天下人互相爱护就安定，互相厌恶就混乱","因此天下都能相爱就治理好，互相厌恶就混乱","所以天下兼相爱则太平，交互憎恶则动乱","故而天下人彼此相爱就安定，彼此仇恨就大乱"]},{"k":"实词","s":"当察乱何自起？起不相爱","w":"乱","a":"祸乱","opts":["祸乱","混乱","叛乱","杂乱"]},{"k":"实词","s":"察此何自起？皆起不相爱","w":"察","a":"考察","opts":["考察","观察","审问","明察"]},{"k":"实词","s":"虽父之不慈子，兄之不慈弟","w":"慈","a":"慈爱","opts":["慈爱","慈善","母亲","孝敬"]},{"k":"实词","s":"是以不惮举其身以贼人之身","w":"惮","a":"害怕","opts":["害怕","担心","懒惰","推辞"]},{"k":"虚词","s":"若使天下兼相爱，爱人若爱其身","w":"若","a":"如果","opts":["如果","像","你","如此"]},{"k":"虚词","s":"故亏父而自利","w":"故","a":"所以","opts":["所以","旧的","故意","缘故"]},{"k":"古今异义","s":"故攻异国以利其国","w":"国","a":"诸侯的封地","opts":["诸侯的封地","国家","都城","天下"]},{"k":"词类活用","s":"故亏兄而自利","w":"亏","a":"使动用法，使……受损","opts":["使动用法，使……受损","名词作动词","意动用法","形容词作动词"]}]},{"t":"六国论","a":"苏洵","q":[{"k":"实词","s":"非兵不利，战不善，弊在赂秦","w":"弊","a":"弊病","opts":["弊病","困乏","破旧","疲惫"]},{"k":"实词","s":"六国互丧，率赂秦耶","w":"率","a":"全都、一概","opts":["全都、一概","率领","轻率","遵循"]},{"k":"实词","s":"盖失强援，不能独完","w":"完","a":"保全","opts":["保全","完整","完成","完好"]},{"k":"实词","s":"故不战而强弱胜负已判矣","w":"判","a":"决定、分清","opts":["决定、分清","判断","判决","批判"]},{"k":"虚词","s":"不赂者以赂者丧","w":"以","a":"因为","opts":["因为","用","凭借","认为"]},{"k":"虚词","s":"赂秦而力亏，破灭之道也","w":"而","a":"表因果，因而","opts":["表因果，因而","表转折","表修饰","表并列"]},{"k":"古今异义","s":"较秦之所得，与战胜而得者，其实百倍","w":"其实","a":"那实际数目","opts":["那实际数目","实际上","它的果实","真实情况"]},{"k":"古今异义","s":"思厥先祖父，暴霜露，斩荆棘","w":"祖父","a":"祖辈和父辈","opts":["祖辈和父辈","爷爷","曾祖","家族"]},{"k":"词类活用","s":"义不赂秦","w":"义","a":"名词作动词，坚持正义","opts":["名词作动词，坚持正义","名词作状语","使动用法","意动用法"]},{"k":"词类活用","s":"以事秦之心礼天下之奇才","w":"礼","a":"名词作动词，礼遇","opts":["名词作动词，礼遇","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"赵尝五战于秦，二败而三胜","w":"","a":"状语后置句","opts":["状语后置句","定语后置句","宾语前置句","被动句"]},{"k":"翻译","s":"苟以天下之大，下而从六国破亡之故事","w":"","a":"如果凭着偌大的天下，却追随六国灭亡的前例","opts":["如果凭着偌大的天下，却追随六国灭亡的前例","如果凭借天下之大，却降低身份重蹈六国灭亡的旧事","倘若以偌大的天下，却屈尊沿袭六国破亡的旧例","假如凭着天下这样大，还自降身份去走六国灭亡的老路"]},{"k":"实词","s":"六国破灭，非兵不利，战不善","w":"兵","a":"兵器","opts":["兵器","士兵","军队","战争"]},{"k":"实词","s":"思厥先祖父，暴霜露","w":"厥","a":"他们的","opts":["他们的","于是","那个","竟然"]},{"k":"实词","s":"暴霜露，斩荆棘，以有尺寸之地","w":"暴","a":"暴露（冒着）","opts":["暴露（冒着）","暴虐","暴躁","突然"]},{"k":"实词","s":"至丹以荆卿为计，始速祸焉","w":"速","a":"招致","opts":["招致","迅速","加速","催促"]},{"k":"虚词","s":"暴霜露，斩荆棘，以有尺寸之地","w":"以","a":"连词，才（因而）","opts":["连词，才（因而）","因为","用","认为"]},{"k":"虚词","s":"为国者无使为积威之所劫哉","w":"为","a":"动词，治理","opts":["动词，治理","因为","作为","被"]},{"k":"古今异义","s":"可谓智力孤危，战败而亡","w":"智力","a":"智谋和力量","opts":["智谋和力量","智商","智慧","能力"]},{"k":"词类活用","s":"以地事秦，犹抱薪救火","w":"事","a":"名词作动词，侍奉","opts":["名词作动词，侍奉","名词作状语","使动用法","意动用法"]},{"k":"实词","s":"与嬴而不助五国也","w":"与","a":"亲附、结交","opts":["亲附、结交","和","给","参与"]},{"k":"虚词","s":"是故燕虽小国而后亡，斯用兵之效也","w":"而","a":"表转折","opts":["表转折","表承接","表修饰","表并列"]},{"k":"古今异义","s":"至于颠覆，理固宜然","w":"至于","a":"以至于（到……的结局）","opts":["以至于（到……的结局）","表示另提一事","关于","到达"]},{"k":"特殊句式","s":"苟以天下之大，下而从六国破亡之故事","w":"","a":"定语后置句","opts":["定语后置句","宾语前置句","状语后置句","被动句"]}]},{"t":"阿房宫赋","a":"杜牧","q":[{"k":"实词","s":"六王毕，四海一","w":"毕","a":"完结（指灭亡）","opts":["完结（指灭亡）","完毕","全部","究竟"]},{"k":"实词","s":"骊山北构而西折，直走咸阳","w":"走","a":"趋向","opts":["趋向","奔跑","逃走","行走"]},{"k":"实词","s":"辘辘远听，杳不知其所之也","w":"杳","a":"深远（无影无声）","opts":["深远（无影无声）","遥远","昏暗","幽深"]},{"k":"实词","s":"戍卒叫，函谷举","w":"举","a":"被攻占","opts":["被攻占","举起","全部","推举"]},{"k":"虚词","s":"辘辘远听，杳不知其所之也","w":"之","a":"动词，到","opts":["动词，到","代词，它","结构助词，的","取消句子独立性"]},{"k":"虚词","s":"骊山北构而西折","w":"而","a":"表承接","opts":["表承接","表转折","表修饰","表并列"]},{"k":"古今异义","s":"韩魏之经营，齐楚之精英","w":"经营","a":"金玉珠宝等物","opts":["金玉珠宝等物","筹划管理","经营产业","积蓄财物"]},{"k":"古今异义","s":"楚人一炬，可怜焦土","w":"可怜","a":"可惜","opts":["可惜","值得怜悯","可爱","可贵"]},{"k":"词类活用","s":"骊山北构而西折","w":"北","a":"名词作状语，向北","opts":["名词作状语，向北","名词作动词","使动用法","意动用法"]},{"k":"词类活用","s":"族秦者秦也，非天下也","w":"族","a":"名词作动词，灭族","opts":["名词作动词，灭族","名词作状语","使动用法","意动用法"]},{"k":"特殊句式","s":"灭六国者六国也，非秦也","w":"","a":"判断句","opts":["判断句","被动句","宾语前置句","定语后置句"]},{"k":"翻译","s":"使秦复爱六国之人，则递三世可至万世而为君","w":"","a":"假使秦朝又能爱护六国的人民，那么可以传递三世乃至万世而做君王","opts":["假使秦朝又能爱护六国的人民，那么可以传递三世乃至万世而做君王","让秦国再爱惜六国的人，就能传三世到万世做君主","假使秦又爱护六国百姓，便可传位三世直到万世为君","如果秦朝重新爱护六国的人民，那就能递传三代直到万代当君王"]},{"k":"实词","s":"六王毕，四海一","w":"一","a":"统一","opts":["统一","一个","一致","一旦"]},{"k":"实词","s":"骊山北构而西折","w":"构","a":"建构、建造","opts":["建构、建造","结构","构成","勾结"]},{"k":"实词","s":"廊腰缦回，檐牙高啄","w":"缦","a":"萦绕","opts":["萦绕","绸缎","缓慢","蔓延"]},{"k":"实词","s":"复道行空，不霁何虹","w":"霁","a":"雨过天晴","opts":["雨过天晴","晴朗","雨停","彩虹"]},{"k":"虚词","s":"一日之内，一宫之间，而气候不齐","w":"而","a":"表转折","opts":["表转折","表承接","表修饰","表并列"]},{"k":"虚词","s":"奈何取之尽锱铢，用之如泥沙","w":"之","a":"代词，指财物","opts":["代词，指财物","结构助词，的","取消句子独立性","动词，到"]},{"k":"古今异义","s":"一日之内，一宫之间，而气候不齐","w":"气候","a":"天气（冷暖）","opts":["天气（冷暖）","气候状况","气象","气温"]},{"k":"词类活用","s":"楚人一炬，可怜焦土","w":"焦土","a":"名词作动词，化为焦土","opts":["名词作动词，化为焦土","名词作状语","使动用法","意动用法"]},{"k":"实词","s":"一肌一容，尽态极妍","w":"尽","a":"竭尽","opts":["竭尽","全部","完毕","尽头"]},{"k":"虚词","s":"明星荧荧，开妆镜也","w":"也","a":"句末语气词，表判断","opts":["句末语气词，表判断","表停顿","表疑问","表感叹"]},{"k":"古今异义","s":"韩魏之经营，齐楚之精英","w":"精英","a":"金玉珠宝","opts":["金玉珠宝","杰出人才","精华","英豪"]},{"k":"特殊句式","s":"使负栋之柱，多于南亩之农夫","w":"","a":"状语后置句","opts":["状语后置句","定语后置句","宾语前置句","被动句"]}]},{"t":"谏逐客书","a":"李斯","q":[{"k":"实词","s":"臣闻吏议逐客，窃以为过矣","w":"窃","a":"私下","opts":["私下","偷窃","暗中","谦卑"]},{"k":"实词","s":"臣闻吏议逐客，窃以为过矣","w":"过","a":"错误","opts":["错误","经过","超过","责备"]},{"k":"实词","s":"拔三川之地，西并巴蜀","w":"拔","a":"攻取","opts":["攻取","拔起","选拔","突出"]},{"k":"实词","s":"功施到今","w":"施","a":"延续","opts":["延续","施行","给予","散布"]},{"k":"虚词","s":"此四君者，皆以客之功","w":"以","a":"凭借","opts":["凭借","因为","用","认为"]},{"k":"虚词","s":"疏士而不用","w":"而","a":"表转折","opts":["表转折","表承接","表修饰","表并列"]},{"k":"古今异义","s":"臣闻吏议逐客","w":"客","a":"外来的人（客卿）","opts":["外来的人（客卿）","客人","旅客","门客"]},{"k":"古今异义","s":"此非所以跨海内、制诸侯之术也","w":"所以","a":"用来……的（方法）","opts":["用来……的（方法）","表结果的连词","因此","之所以"]},{"k":"词类活用","s":"却宾客以业诸侯","w":"业","a":"使动用法，使……成就霸业","opts":["使动用法，使……成就霸业","名词作动词","意动用法","形容词作动词"]},{"k":"词类活用","s":"西取由余于戎，东得百里奚于宛","w":"西","a":"名词作状语，向西","opts":["名词作状语，向西","名词作动词","使动用法","意动用法"]},{"k":"特殊句式","s":"此所谓「藉寇兵而赍盗粮」者也","w":"","a":"判断句","opts":["判断句","被动句","宾语前置句","定语后置句"]},{"k":"翻译","s":"泰山不让土壤，故能成其大；河海不择细流，故能就其深","w":"","a":"泰山不拒绝泥土，所以能成就它的高大；河海不挑剔细小的水流，所以能成就它的深广","opts":["泰山不拒绝泥土，所以能成就它的高大；河海不挑剔细小的水流，所以能成就它的深广","泰山不谦让土壤，所以能成其高大；河海不选择细流，所以能就其深","泰山不辞让泥土，故能成就高大；河海不嫌弃细流，故能成就深广","泰山不推让土壤，因此能成其大；河海不挑拣细流，因此能成其深"]},{"k":"实词","s":"并国二十，遂霸西戎","w":"并","a":"吞并","opts":["吞并","合并","并且","一起"]},{"k":"实词","s":"强公室，杜私门","w":"杜","a":"堵塞、杜绝","opts":["堵塞、杜绝","杜鹃","监督","打开"]},{"k":"实词","s":"向使四君却客而不内","w":"向","a":"假使","opts":["假使","方向","从前","趋向"]},{"k":"实词","s":"河海不择细流，故能就其深","w":"择","a":"挑剔（嫌弃）","opts":["挑剔（嫌弃）","选择","挑选","区别"]},{"k":"虚词","s":"西取由余于戎，东得百里奚于宛","w":"于","a":"介词，从","opts":["介词，从","介词，在","介词，比","介词，被"]},{"k":"虚词","s":"今取人则不然，不问可否","w":"则","a":"却","opts":["却","就","那么","准则"]},{"k":"古今异义","s":"却宾客以业诸侯","w":"宾客","a":"客卿（外来的人）","opts":["客卿（外来的人）","客人","门客","使节"]},{"k":"词类活用","s":"来丕豹、公孙支于晋","w":"来","a":"使动用法，使……来","opts":["使动用法，使……来","名词作动词","意动用法","形容词作动词"]}]}];
+const TOTAL_ROUNDS = 12;
+const TIME_LIMIT = 10;
+const BOY_KEYS = { a: 0, s: 1, d: 2, f: 3 };
+const GIRL_KEYS = { j: 0, k: 1, l: 2, ";": 3 };
+const BOY_LETTERS = ["A", "S", "D", "F"];
+const GIRL_LETTERS = ["J", "K", "L", ";"];
+const ASK = {
+  "实词": "加点词在句中的意思是",
+  "虚词": "加点虚词在句中的用法是",
+  "古今异义": "加点词的古义是",
+  "词类活用": "加点词的活用类型是",
+  "特殊句式": "该句属于哪种句式",
+  "翻译": "该句翻译正确的是"
+};
+
+const $ = id => document.getElementById(id);
+
+const state = {
+  topic: null, total: TOTAL_ROUNDS,
+  queue: [], idx: 0,
+  score: { boy: 0, girl: 0 },
+  combo: { boy: 0, girl: 0 },
+  best: { boy: 0, girl: 0 },
+  q: null, order: { boy: [], girl: [] },
+  locked: { boy: false, girl: false },
+  answered: false, over: false,
+  timerId: null, left: TIME_LIMIT
+};
+window.__state = state; // 供自动化测试读取当前题目
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("show", s.id === id));
+}
+
+/* ---------- 首页：课文卡片 ---------- */
+const SEEN_KEY = "wenyan-topic-seen";
+function loadSeen() {
+  try {
+    const o = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}");
+    return o && typeof o === "object" ? o : {};
+  } catch (e) { return {}; }
+}
+function saveSeen(o) {
+  try { localStorage.setItem(SEEN_KEY, JSON.stringify(o)); } catch (e) {}
+}
+
+function renderHome() {
+  const grid = $("topic-grid");
+  const seen = loadSeen();
+  grid.innerHTML = "";
+  TOPICS.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "topic" + (seen[t.t] ? " done" : "");
+    b.innerHTML = `<span class="t-badge">${t.q.length} 题</span>` +
+      `<span class="t-name">${t.t}</span><span class="t-meta">${t.a}</span>`;
+    b.addEventListener("click", () => startGame(t));
+    grid.appendChild(b);
+  });
+}
+
+/* ---------- 抽题：本篇随机 12 题，优先没做过的 ---------- */
+function pickQueue(t) {
+  const all = t.q.map((_, i) => i);
+  let seen = [];
+  try { seen = JSON.parse(localStorage.getItem(SEEN_KEY + ":" + t.t) || "[]"); } catch (e) {}
+  const seenSet = new Set(Array.isArray(seen) ? seen : []);
+  const fresh = all.filter(i => !seenSet.has(i));
+  const old = all.filter(i => seenSet.has(i));
+  let pool = shuffle(fresh.slice());
+  if (pool.length < TOTAL_ROUNDS) pool = pool.concat(shuffle(old.slice()));
+  const picked = pool.slice(0, Math.min(TOTAL_ROUNDS, pool.length));
+  // 记录已做过的题号；做满一轮后清空重来
+  let next = (Array.isArray(seen) ? seen : []).concat(picked);
+  if (next.length >= all.length) next = picked;
+  try { localStorage.setItem(SEEN_KEY + ":" + t.t, JSON.stringify(next)); } catch (e) {}
+  return picked;
+}
+
+function buildProgress(n) {
+  const el = $("progress");
+  el.innerHTML = "";
+  for (let i = 0; i < n; i++) el.appendChild(document.createElement("i"));
+}
+
+function paintProgress() {
+  [...$("progress").children].forEach((s, i) => {
+    s.className = i < state.idx ? "done" : i === state.idx ? "now" : "";
+  });
+}
+
+function renderQuestion() {
+  const q = state.q;
+  state.locked = { boy: false, girl: false };
+  state.answered = false;
+  state.left = TIME_LIMIT;
+
+  $("qtag").textContent = `《${state.topic.t}》 · ${q.k}`;
+  $("qask").textContent = ASK[q.k] || "选出正确的一项";
+  $("round-num").textContent = `${state.idx + 1} / ${state.total}`;
+
+  if (q.w) {
+    const at = q.s.indexOf(q.w);
+    $("sentence").innerHTML = at >= 0
+      ? q.s.slice(0, at) + `<span class="hl">${q.w}</span>` + q.s.slice(at + q.w.length)
+      : q.s;
+  } else {
+    $("sentence").textContent = q.s;
+  }
+  $("src").textContent = `——${state.topic.a}`;
+
+  const base = [0, 1, 2, 3];
+  state.order.boy = shuffle(base.slice());
+  state.order.girl = shuffle(base.slice());
+
+  for (const team of ["boy", "girl"]) {
+    const box = $(`opts-${team}`);
+    box.innerHTML = "";
+    const letters = team === "boy" ? BOY_LETTERS : GIRL_LETTERS;
+    state.order[team].forEach((optIdx, pos) => {
+      const b = document.createElement("button");
+      b.className = "opt";
+      b.dataset.pos = pos;
+      b.innerHTML = `<span class="k">${letters[pos]}</span><span>${q.opts[optIdx]}</span>`;
+      b.addEventListener("click", () => answer(team, pos));
+      box.appendChild(b);
+    });
+    $(`status-${team}`).className = "status";
+    $(`status-${team}`).textContent = "等待抢答";
+    $(`combo-${team}`).classList.toggle("hot", state.combo[team] >= 2);
+  }
+
+  $("timer").classList.remove("low");
+  $("timer").firstElementChild.style.width = "100%";
+  paintProgress();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(state.timerId);
+  const t0 = Date.now();
+  state.timerId = setInterval(() => {
+    const used = (Date.now() - t0) / 1000;
+    const left = Math.max(0, TIME_LIMIT - used);
+    state.left = left;
+    $("timer").firstElementChild.style.width = (left / TIME_LIMIT * 100) + "%";
+    $("timer").classList.toggle("low", left <= 3);
+    if (left <= 0) {
+      clearInterval(state.timerId);
+      onTimeout();
+    }
+  }, 60);
+}
+
+function optText(team, pos) {
+  return state.q.opts[state.order[team][pos]];
+}
+
+function markOption(team, pos, cls) {
+  const b = $(`opts-${team}`).children[pos];
+  if (b) b.classList.add(cls);
+}
+
+function revealAnswer() {
+  for (const team of ["boy", "girl"]) {
+    const pos = state.order[team].indexOf(state.q.opts.indexOf(state.q.a));
+    if (pos >= 0) markOption(team, pos, "right");
+  }
+}
+
+function setStatus(team, text, cls) {
+  const el = $(`status-${team}`);
+  el.className = "status" + (cls ? " " + cls : "");
+  el.textContent = text;
+}
+
+function answer(team, pos) {
+  if (state.over || state.answered || state.locked[team]) return;
+  const right = optText(team, pos) === state.q.a;
+
+  if (right) {
+    state.answered = true;
+    clearInterval(state.timerId);
+    state.combo[team]++;
+    state.best[team] = Math.max(state.best[team], state.combo[team]);
+    const bonus = state.combo[team] >= 2 ? Math.min(20, (state.combo[team] - 1) * 5) : 0;
+    state.score[team] += 10 + bonus;
+    $(`score-${team}`).textContent = state.score[team];
+    $(`combo-${team}`).textContent = `连击 ${state.combo[team]}`;
+    $(`combo-${team}`).classList.toggle("hot", state.combo[team] >= 2);
+
+    markOption(team, pos, "right");
+    setStatus(team, bonus > 0 ? `抢答成功 +10 连击 +${bonus}` : "抢答成功 +10", "ok");
+
+    const other = team === "boy" ? "girl" : "boy";
+    state.locked[other] = true;
+    state.combo[other] = 0;
+    $(`combo-${other}`).textContent = "连击 0";
+    $(`combo-${other}`).classList.remove("hot");
+    [...$(`opts-${other}`).children].forEach(b => { b.disabled = true; b.classList.add("dim"); });
+    setStatus(other, "对方抢先答对了", "no");
+    revealAnswer();
+    setTimeout(nextQuestion, 1300);
+  } else {
+    state.locked[team] = true;
+    state.combo[team] = 0;
+    $(`combo-${team}`).textContent = "连击 0";
+    $(`combo-${team}`).classList.remove("hot");
+    markOption(team, pos, "wrong");
+    $(`opts-${team}`).children[pos].disabled = true;
+    setStatus(team, "答错了，本题锁定", "no");
+
+    if (state.locked.boy && state.locked.girl) {
+      state.answered = true;
+      clearInterval(state.timerId);
+      revealAnswer();
+      setTimeout(nextQuestion, 1200);
+    }
+  }
+}
+
+function onTimeout() {
+  if (state.answered) return;
+  state.answered = true;
+  state.combo.boy = 0;
+  state.combo.girl = 0;
+  $("combo-boy").textContent = "连击 0";
+  $("combo-girl").textContent = "连击 0";
+  setStatus("boy", "时间到", "no");
+  setStatus("girl", "时间到", "no");
+  revealAnswer();
+  setTimeout(nextQuestion, 1200);
+}
+
+function nextQuestion() {
+  state.idx++;
+  if (state.idx >= state.total || state.idx >= state.queue.length) {
+    endGame();
+    return;
+  }
+  state.q = state.topic.q[state.queue[state.idx]];
+  renderQuestion();
+}
+
+function endGame() {
+  state.over = true;
+  clearInterval(state.timerId);
+  const b = state.score.boy, g = state.score.girl;
+  $("end-boy").textContent = b;
+  $("end-girl").textContent = g;
+  $("best-boy").textContent = `最高连击 ${state.best.boy}`;
+  $("best-girl").textContent = `最高连击 ${state.best.girl}`;
+  $("end-topic").textContent = `《${state.topic.t}》 · ${state.topic.a} · ${state.total} 题`;
+  const t = $("win-title");
+  if (b > g) { t.textContent = "🐣 男生组获胜！"; t.className = "win-title blue"; $("end-egg").textContent = "🏆"; }
+  else if (g > b) { t.textContent = "🐥 女生组获胜！"; t.className = "win-title red"; $("end-egg").textContent = "🏆"; }
+  else { t.textContent = "势均力敌，平局！"; t.className = "win-title tie"; $("end-egg").textContent = "🤝"; }
+  const seen = loadSeen();
+  seen[state.topic.t] = (seen[state.topic.t] || 0) + 1;
+  saveSeen(seen);
+  show("screen-end");
+}
+
+function startGame(topic) {
+  state.topic = topic;
+  state.idx = 0;
+  state.score = { boy: 0, girl: 0 };
+  state.combo = { boy: 0, girl: 0 };
+  state.best = { boy: 0, girl: 0 };
+  state.over = false;
+  state.queue = pickQueue(topic);
+  state.total = state.queue.length;
+  $("score-boy").textContent = "0";
+  $("score-girl").textContent = "0";
+  $("combo-boy").textContent = "连击 0";
+  $("combo-girl").textContent = "连击 0";
+  buildProgress(state.total);
+  state.q = topic.q[state.queue[0]];
+  show("screen-play");
+  renderQuestion();
+}
+
+document.addEventListener("keydown", e => {
+  if (state.over || !$("screen-play").classList.contains("show")) return;
+  const k = e.key.toLowerCase();
+  if (k in BOY_KEYS) { e.preventDefault(); answer("boy", BOY_KEYS[k]); }
+  else if (k in GIRL_KEYS) { e.preventDefault(); answer("girl", GIRL_KEYS[k]); }
+});
+
+$("btn-again").addEventListener("click", () => startGame(state.topic));
+$("btn-back").addEventListener("click", () => { renderHome(); show("screen-home"); });
+
+renderHome();
+</script>
+</body>
+</html>

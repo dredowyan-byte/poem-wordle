@@ -1,6 +1,6 @@
 # 严老师诗词名句猜猜看
 
-仿 [chengyu-wordle](https://cheeaun.github.io/chengyu-wordle/) 做的中文猜字游戏，单文件网页，打开就能玩，不用安装。站点下有六个页面：
+仿 [chengyu-wordle](https://cheeaun.github.io/chengyu-wordle/) 做的中文猜字游戏，单文件网页，打开就能玩，不用安装。站点下有七个页面：
 
 | 版本 | 入口 | 范围 | 机会 |
 | --- | --- | --- | --- |
@@ -10,8 +10,9 @@
 | 逆转6知识要点 | [`ace6.html`](ace6.html) | 《逆转裁判6》流程攻略：5 章 + 特别篇 + 奖杯 | — |
 | 文言文词语大挑战·初中版 | [`wenyan-junior.html`](wenyan-junior.html) | 部编版七至九年级 240 题，双人同屏抢答 | 12 回合，每题 10 秒 |
 | 文言文词语大挑战·高中版 | [`wenyan-senior.html`](wenyan-senior.html) | 必修 + 选择性必修 300 题，双人同屏抢答 | 12 回合，每题 10 秒 |
+| 高中文言知识点大作战 | [`wenyan-topic.html`](wenyan-topic.html) | 26 篇课文逐篇闯关，552 题，双人同屏抢答 | 每篇抽 12 题，每题 10 秒 |
 
-顶部标签栏可以互相跳转；「逆转6知识要点」入口放在三个游戏页的「怎么玩」弹窗里，攻略页不列自身入口。
+顶部标签栏可以互相跳转，知识点大作战的入口放在各页「怎么玩」弹窗里；「逆转6知识要点」入口放在三个游戏页的「怎么玩」弹窗里，攻略页不列自身入口。
 
 ## 玩法
 
@@ -82,6 +83,29 @@ python build.py               # 输出 ../chengyu.html
 
 题库格式 `(词, 例句, 出处, 正确释义, [干扰释义 ×3])`，`build.py` 校验：字段数、例句含该词、干扰项 3 个、四个选项不重复、出处以「《」开头、同词同句不重复。干扰项优先取该词的**其他义项**（如「顾」的「照顾 / 顾念 / 反而」），避免一眼假。
 
+## 严老师的高中文言文知识点大作战（wenyan-topic.html）
+
+按课文分篇的双人抢答，首页就是课文列表，点一篇进去打一局。与 `wenyan-*.html` 的区别是**按单篇课文组题**，考的是这一篇里的知识点。
+
+| 项目 | 说明 |
+| --- | --- |
+| 篇目 | 26 篇，统编版高中必修上 / 下 + 选择性必修上 / 中 / 下全部文言文课文，覆盖高考必背 60 篇的文言部分（不含诗词） |
+| 题量 | 552 题，重点篇目 24 题，其余 20 题 |
+| 题型 | 实词、虚词、古今异义、词类活用、特殊句式、句子翻译 |
+
+每局从当前篇目里随机抽 12 题，顺序每局不同。`localStorage` 记录做过的题号，优先抽没做过的，一轮做完后自动重置。
+
+题库格式 `(题型, 例句, 高亮词, 正确项, [干扰项 ×3])`，按篇分组：
+
+```python
+T.append(("屈原列传", "司马迁", [
+    ("实词", "屈平属草稿未定", "属", "撰写", ["属于", "嘱托", "连接"]),
+    ...
+]))
+```
+
+特殊句式与翻译题的高亮词留空字符串，整句展示；`build.py` 校验字段数、题型合法、干扰项 3 个、选项不重复、高亮词在句中、干扰项与答案不互为子串。
+
 ## 目录结构
 
 ```
@@ -90,6 +114,7 @@ gaokao.html           高中版（构建产物）
 chengyu.html          成语版（构建产物）
 wenyan-junior.html    文言版·初中（构建产物）
 wenyan-senior.html    文言版·高中（构建产物）
+wenyan-topic.html     高中文言知识点大作战（构建产物）
 junior/               初中版源码
   poems_data.py       题库：(篇名, 作者, 朝代, [句子...])
   template.html       页面模板，含 __POEMS__ / __PINYIN__ 占位符
@@ -105,6 +130,10 @@ wenyan/               文言版源码（两版共用模板）
   data_senior.py      高中题库（格式同上）
   template.html       对战页模板，含 __DATA__ / __LEVEL__ / __OTHER_LINK__ 占位符
   build.py            校验题库 + 一次构建两个页面
+wenyan-topic/         知识点大作战源码
+  data_topics.py      按篇分组的题库：(题型, 例句, 高亮词, 答案, [干扰 ×3])
+  template.html       首页选课文 + 对战页模板，含 __DATA__ 占位符
+  build.py            校验题库 + 注入模板
 ```
 
 ## 本地构建
@@ -117,6 +146,7 @@ cd junior && python build.py     # 输出 ../index.html
 cd ../gaokao && python build.py  # 输出 ../gaokao.html
 cd ../chengyu && python build.py # 输出 ../chengyu.html
 cd ../wenyan && python build.py  # 输出 ../wenyan-junior.html 与 ../wenyan-senior.html
+cd ../wenyan-topic && python build.py  # 输出 ../wenyan-topic.html
 ```
 
 构建时会打印不合规的句子（字数不符或含标点），直接跳过。
