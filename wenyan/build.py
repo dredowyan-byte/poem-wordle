@@ -13,11 +13,11 @@ TPL = ROOT / "template.html"
 TARGETS = {
     "junior": dict(
         data=JUNIOR, level="初中版", out="wenyan-junior.html",
-        other_link="wenyan-senior.html", other_name="高中版 · 文言文词语大挑战",
+        other_link="wenyan-senior.html", other_name="文言词语高中",
     ),
     "senior": dict(
         data=SENIOR, level="高中版", out="wenyan-senior.html",
-        other_link="wenyan-junior.html", other_name="初中版 · 文言文词语大挑战",
+        other_link="wenyan-junior.html", other_name="文言词语初中",
     ),
 }
 
