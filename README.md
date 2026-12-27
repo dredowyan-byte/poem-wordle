@@ -1,8 +1,8 @@
 # 严老师诗词名句猜猜看
 
-仿 [chengyu-wordle](https://cheeaun.github.io/chengyu-wordle/) 做的中文猜字游戏，单文件网页，打开就能玩，不用安装。站点下有七个页面：
+仿 [chengyu-wordle](https://cheeaun.github.io/chengyu-wordle/) 做的中文猜字游戏，单文件网页，打开就能玩，不用安装。站点下有八个游戏页面（另有 `ace6.html` 攻略页）：
 
-| 版本 | 入口 | 范围 | 机会 |
+| 版本 | 入口 | 范围 | 机会 / 规则 |
 | --- | --- | --- | --- |
 | 初中版（中考） | [`index.html`](index.html) | 统编版初中课本 + 课外名句，五言 / 七言 | 五言 6 次，七言 7 次 |
 | 高中版（高考） | [`gaokao.html`](gaokao.html) | 《高考必背古诗文 60 篇》，五字 / 六字 / 七字，诗词曲与文言文混排 | 五字 6 次，六字 7 次，七字 8 次 |
@@ -11,6 +11,7 @@
 | 文言文词语大挑战·初中版 | [`wenyan-junior.html`](wenyan-junior.html) | 部编版七至九年级 240 题，双人同屏抢答 | 12 回合，每题 10 秒 |
 | 文言文词语大挑战·高中版 | [`wenyan-senior.html`](wenyan-senior.html) | 必修 + 选择性必修 300 题，双人同屏抢答 | 12 回合，每题 10 秒 |
 | 高中文言知识点大作战 | [`wenyan-topic.html`](wenyan-topic.html) | 26 篇课文逐篇闯关，552 题，双人同屏抢答 | 每篇抽 12 题，每题 10 秒 |
+| 文言实词消消乐 | [`wenyan-match.html`](wenyan-match.html) | 中考课内 150 个实词、403 组例句 ↔ 义项配对，单人配对消除 | 10 关，每关 5 对、45 秒（可调） |
 
 所有游戏互链统一放在各页的「怎么玩」说明里（顶部标签栏只留难度、字数、剩余次数这类功能标签），页面更清爽。`ace6.html` 攻略页仍可直接访问，但游戏页不再链它。
 
@@ -106,6 +107,26 @@ T.append(("屈原列传", "司马迁", [
 
 特殊句式与翻译题的高亮词留空字符串，整句展示；`build.py` 校验字段数、题型合法、干扰项 3 个、选项不重复、高亮词在句中、干扰项与答案不互为子串。
 
+## 文言实词消消乐（wenyan-match.html）
+
+按公众号《文言实词消消乐 · 制作步骤· 嵌入 Word / PPT 完全指南》复刻的单人配对消除游戏，面向中考课内实词复习，深蓝标题栏 + 米黄纸质背景 + 金色强调，单文件离线可双击投屏。
+
+- **题库**：以本地语文知识库「初中文言文一词多义 106 字表」为核心（原文文末标注的 9 处错漏已修正，串行到「如」「将」「请」「行」下的例句已归位），再从 `wenyan/data_junior.py` 补入 44 个初中课内单字实词，共 **150 个实词、403 组配对**，例句均标注统编初中课文出处，红字高亮加点实词。
+- **玩法**：左栏义项卡、右栏例句卡（先点哪边都可以），同配对即绿色淡出消除，配错抖动报错并记入错题。默认 10 关，每关随机 5 对、45 秒；每关左卡义项文本与右栏例句互不相同，保证配对无歧义。通关判断用 `done >= G.pairs.length`。
+- **计分**：每对基础 +10 分，连击额外加 `min(20, (连击-1)×2)` 分，过关奖励剩余秒数 ×1 分；连击 ≥2 弹出连击提示。时间到自动进入下一关，未配完的对子全部记入错题。
+- **音乐音效**：Web Audio 实时合成五声音阶（C D E G A）古筝风拨弦 + 低音鼓点，约 380ms 一音；配对铃音随连击升调，另有点选、答错、过关、通关音效；顶部按钮一键开关。
+- **错题讲评**：独立全屏页面逐题展示，正确义项（绿色）与误选义项（红色划掉，含误选次数/超时次数）对比，下方列同词其他例句义项与补充义项辨析；支持键盘 ← → 翻页、Esc 返回。「打印讲评讲义」生成含姓名/日期栏和笔记横线的 A4 打印版。
+- **覆盖全部实词的练习方式**：除经典全库随机 10 关外，提供按拼音首字母分 6 组的分组练习、localStorage 错题本「错题重练」（错题重练答对自动移出错题本）和首页「错题本讲评」。普通模式优先抽本机未练过的配对（`localStorage` 记录已练配对）。
+
+数据与构建：
+
+```bash
+# 可选：知识库 106 表或初中题库变动时重新整理题库（会写 data_shici.py）
+python wenyan-match/prep_data.py --kb "<知识库>/references/初高中语文-初中-文言文一词多义106字表.md"
+# 日常构建：校验题库字段、例句含实词、DOM id 引用与 node --check 后输出 ../wenyan-match.html
+python wenyan-match/build.py
+```
+
 ## 目录结构
 
 ```
@@ -115,6 +136,7 @@ chengyu.html          成语版（构建产物）
 wenyan-junior.html    文言版·初中（构建产物）
 wenyan-senior.html    文言版·高中（构建产物）
 wenyan-topic.html     高中文言知识点大作战（构建产物）
+wenyan-match.html     文言实词消消乐（构建产物）
 junior/               初中版源码
   poems_data.py       题库：(篇名, 作者, 朝代, [句子...])
   template.html       页面模板，含 __POEMS__ / __PINYIN__ 占位符
@@ -134,6 +156,11 @@ wenyan-topic/         知识点大作战源码
   data_topics.py      按篇分组的题库：(题型, 例句, 高亮词, 答案, [干扰 ×3])
   template.html       首页选课文 + 对战页模板，含 __DATA__ 占位符
   build.py            校验题库 + 注入模板
+wenyan-match/         文言实词消消乐源码
+  prep_data.py        从知识库 106 字表 + 初中题库生成 data_shici.py
+  data_shici.py       150 个实词、403 组配对题库（已提交，日常构建无需知识库）
+  template.html       游戏 + 全屏讲评 + 打印讲义模板，含 __DATA__ 占位符
+  build.py            校验题库 / DOM id / JS 语法 + 注入模板
 ```
 
 ## 本地构建
@@ -147,6 +174,7 @@ cd ../gaokao && python build.py  # 输出 ../gaokao.html
 cd ../chengyu && python build.py # 输出 ../chengyu.html
 cd ../wenyan && python build.py  # 输出 ../wenyan-junior.html 与 ../wenyan-senior.html
 cd ../wenyan-topic && python build.py  # 输出 ../wenyan-topic.html
+cd ../wenyan-match && python build.py  # 输出 ../wenyan-match.html
 ```
 
 构建时会打印不合规的句子（字数不符或含标点），直接跳过。
