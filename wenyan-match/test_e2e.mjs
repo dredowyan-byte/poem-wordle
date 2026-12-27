@@ -102,6 +102,7 @@ try {
 
   assert(await ev("BANK.length === 150 && PAIRS.length === 403"), "题库加载 150 实词 / 403 配对");
   assert(await ev("document.getElementById('screen-home').style.display !== 'none'"), "首页默认显示");
+  assert(await ev("document.title === '严老师的实词消消乐' && document.querySelector('.brand-title').textContent === '严老师的实词消消乐'"), "页面标题与顶部标题为「严老师的实词消消乐」");
   await screenshot("01-home");
 
   const linksOk = await ev(`(async () => {

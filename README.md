@@ -11,7 +11,7 @@
 | 文言文词语大挑战·初中版 | [`wenyan-junior.html`](wenyan-junior.html) | 部编版七至九年级 240 题，双人同屏抢答 | 12 回合，每题 10 秒 |
 | 文言文词语大挑战·高中版 | [`wenyan-senior.html`](wenyan-senior.html) | 必修 + 选择性必修 300 题，双人同屏抢答 | 12 回合，每题 10 秒 |
 | 高中文言知识点大作战 | [`wenyan-topic.html`](wenyan-topic.html) | 26 篇课文逐篇闯关，552 题，双人同屏抢答 | 每篇抽 12 题，每题 10 秒 |
-| 文言实词消消乐 | [`wenyan-match.html`](wenyan-match.html) | 标准版中考课内 150 实词（403 对），困难版加 50 高中实词共 200 词（566 对） | 10 关，每关 5 对；标准版 45 秒（可调），困难版固定 30 秒 |
+| 严老师的实词消消乐 | [`wenyan-match.html`](wenyan-match.html) | 标准版中考课内 150 实词（403 对），困难版加 50 高中实词共 200 词（566 对） | 10 关，每关 5 对；标准版 45 秒（可调），困难版固定 30 秒 |
 
 所有游戏互链统一放在各页的「怎么玩」说明里（顶部标签栏只留难度、字数、剩余次数这类功能标签），页面更清爽。`ace6.html` 攻略页仍可直接访问，但游戏页不再链它。
 
@@ -107,7 +107,7 @@ T.append(("屈原列传", "司马迁", [
 
 特殊句式与翻译题的高亮词留空字符串，整句展示；`build.py` 校验字段数、题型合法、干扰项 3 个、选项不重复、高亮词在句中、干扰项与答案不互为子串。
 
-## 文言实词消消乐（wenyan-match.html）
+## 严老师的实词消消乐（wenyan-match.html）
 
 按公众号《文言实词消消乐 · 制作步骤· 嵌入 Word / PPT 完全指南》复刻的单人配对消除游戏，面向中考课内实词复习，深蓝标题栏 + 米黄纸质背景 + 金色强调，单文件离线可双击投屏。
 
@@ -137,7 +137,7 @@ chengyu.html          成语版（构建产物）
 wenyan-junior.html    文言版·初中（构建产物）
 wenyan-senior.html    文言版·高中（构建产物）
 wenyan-topic.html     高中文言知识点大作战（构建产物）
-wenyan-match.html     文言实词消消乐（构建产物）
+wenyan-match.html     严老师的实词消消乐（构建产物）
 junior/               初中版源码
   poems_data.py       题库：(篇名, 作者, 朝代, [句子...])
   template.html       页面模板，含 __POEMS__ / __PINYIN__ 占位符
@@ -157,7 +157,7 @@ wenyan-topic/         知识点大作战源码
   data_topics.py      按篇分组的题库：(题型, 例句, 高亮词, 答案, [干扰 ×3])
   template.html       首页选课文 + 对战页模板，含 __DATA__ 占位符
   build.py            校验题库 + 注入模板
-wenyan-match/         文言实词消消乐源码
+wenyan-match/         严老师的实词消消乐源码
   prep_data.py        从知识库 106 字表 + 初中题库生成 data_shici.py
   data_shici.py       标准版 150 个实词、403 组配对题库（已提交，日常构建无需知识库）
   data_hs.py          困难版扩展的 50 个高中实词、163 组配对题库（g 统一为「高中」）
