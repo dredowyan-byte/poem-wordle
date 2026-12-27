@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>文言实词消消乐 · 中考课内 150 实词</title>
+<title>文言实词消消乐 · 中考 150 实词（含 200 词困难版）</title>
 <style>
 :root{
   --navy:#162c4e; --navy-2:#1f3f6e; --gold:#c79a3b; --gold-light:#f0d68a; --gold-soft:#fbf3dc;
@@ -78,6 +78,23 @@ button{cursor:pointer}
 .group-btn:hover{border-color:var(--gold);background:var(--gold-soft)}
 .group-btn b{display:block;color:var(--navy);font-size:15px}
 .group-btn span{font-size:11px;color:var(--muted)}
+.group-btn.hs-group{background:#fdf0ec;border-color:#e4a398}
+.group-btn.hs-group b{color:#a52723}
+.group-btn.hs-group:hover{background:#fce4dd;border-color:#c62828}
+
+/* 难度切换 */
+.diff-switch{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 4px;text-align:left}
+.diff-btn{
+  border:2px solid #d5c6a7;background:#f8f2e4;border-radius:12px;padding:12px 16px;color:var(--ink);transition:.16s;
+}
+.diff-btn b{display:block;font-size:18px;color:var(--navy);font-family:var(--serif);margin-bottom:3px}
+.diff-btn span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block}
+.diff-btn:hover{border-color:var(--gold);background:var(--gold-soft)}
+.diff-btn.active{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 3px rgba(199,154,59,.18)}
+.diff-btn.diff-hard{border-color:#e4b1a6;background:#fdf5f2}
+.diff-btn.diff-hard b{color:#a52723}
+.diff-btn.diff-hard.active{background:#fde6e0;border-color:#c62828;box-shadow:0 0 0 3px rgba(198,40,40,.16)}
+.settings-bar select:disabled{background:#f1ece1;color:#8a7d68;cursor:not-allowed}
 .wrong-actions{display:flex;gap:10px;flex-wrap:wrap}
 .settings-bar{
   display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:18px;
@@ -244,7 +261,7 @@ button{cursor:pointer}
   <div class="topbar-inner">
     <div>
       <h1 class="brand-title">文言实词 · <span>消消乐</span></h1>
-      <div class="brand-sub">中考课内 150 个实词 · 例句与义项配对闯关</div>
+      <div class="brand-sub" id="brand-sub">中考课内 150 个实词 · 例句与义项配对闯关</div>
     </div>
     <div class="top-actions">
       <button class="btn-top" id="btn-music" type="button">🎵 音乐：开</button>
@@ -260,8 +277,18 @@ button{cursor:pointer}
     <div class="home-hero">
       <h2>实词配义项，过关斩将消消乐</h2>
       <p>点左栏义项、点右栏对应课文例句，配对成功即消除；考考你能不能分清同一个实词的不同意思。</p>
+      <div class="diff-switch" role="group" aria-label="难度选择">
+        <button type="button" class="diff-btn active" id="btn-diff-normal" data-diff="normal">
+          <b>标准版 · 中考 150 实词</b>
+          <span>课内 150 个实词，限时自选（默认 45 秒），适合日常巩固</span>
+        </button>
+        <button type="button" class="diff-btn diff-hard" id="btn-diff-hard" data-diff="hard">
+          <b>困难版 · 200 词 + 30 秒</b>
+          <span>新增 50 个高中实词（共 200 词），每关倒计时固定 30 秒</span>
+        </button>
+      </div>
       <div class="stat-row">
-        <div class="stat-box"><b id="stat-words">150</b><span>中考课内实词</span></div>
+        <div class="stat-box"><b id="stat-words">150</b><span id="stat-words-label">中考课内实词</span></div>
         <div class="stat-box"><b id="stat-pairs">403</b><span>例句 ↔ 义项配对</span></div>
         <div class="stat-box"><b id="stat-seen">0</b><span>本机已练配对</span></div>
         <div class="stat-box"><b id="stat-wrong">0</b><span>错题本待攻克</span></div>
@@ -269,7 +296,7 @@ button{cursor:pointer}
       <div class="mode-grid">
         <div class="mode-card">
           <h3>经典闯关 · 随机 10 关</h3>
-          <p>左栏义项卡 + 右栏例句卡，每关随机抽题、倒计时配对消除。优先抽本机没练过的题，多玩几局刷遍全部 150 个实词。</p>
+          <p id="random-mode-desc">左栏义项卡 + 右栏例句卡，每关随机抽题、倒计时配对消除。优先抽本机没练过的题，多玩几局刷遍全部 150 个实词。</p>
           <button class="btn-primary btn-block" id="btn-start-random" type="button">开始游戏（10 关）</button>
           <div class="group-title">错题重练（自动保存在本机浏览器）</div>
           <div class="wrong-actions">
@@ -278,8 +305,8 @@ button{cursor:pointer}
           </div>
         </div>
         <div class="mode-card">
-          <h3>分组地毯式 · 按拼音首字母</h3>
-          <p>想集中突破某一段字母的实词？选一组进入，每局 10 关，优先抽该组没练过的配对。</p>
+          <h3>分组地毯式 · 专项突破</h3>
+          <p id="group-mode-desc">想集中突破某一段字母的实词？选一组进入，每局 10 关，优先抽该组没练过的配对。</p>
           <div class="group-buttons" id="group-buttons"></div>
         </div>
       </div>
@@ -294,10 +321,12 @@ button{cursor:pointer}
         <label>每关限时
           <select id="opt-time-limit">
             <option value="45" selected>45 秒（经典）</option>
+            <option value="30">30 秒（困难版固定）</option>
             <option value="60">60 秒</option>
             <option value="90">90 秒</option>
             <option value="0">不限时</option>
           </select>
+          <span id="time-limit-hint" style="display:none;color:#c62828;font-size:12px;font-weight:bold">困难版固定 30 秒</span>
         </label>
       </div>
     </div>
@@ -307,7 +336,8 @@ button{cursor:pointer}
       <ul>
         <li>点左栏一张「义项卡」，再点右栏对应的「例句卡」（先点右栏也可以），红字加点的是要考的实词。</li>
         <li>配对成功：两卡绿色淡出消除，基础 +10 分，连击越多加分越高；配对错误：两卡抖动变红并记入错题，连击清零。</li>
-        <li>共 10 关，每关默认 5 对、45 秒；时间到自动进入下一关，<b>没配完的对子也会记入错题</b>。</li>
+        <li>标准版共 10 关，每关默认 5 对、45 秒；时间到自动进入下一关，<b>没配完的对子也会记入错题</b>。</li>
+        <li><b>困难版</b>：新增 50 个高中实词（共 200 词、566 组配对），每关倒计时<b>固定 30 秒</b>；另有「高中实词」分组专练按钮。困难版「已练进度」独立记录，错题本与标准版共用。</li>
         <li>全部结束进入结算页，点「错题讲评」可逐题查看误选与正确义项对比、同词其他义项辨析，支持 ← → 翻页、Esc 返回和打印讲义。</li>
         <li>背景音乐与音效由 Web Audio 实时合成（五声音阶古筝风），不加载任何外部音频文件，离线可用。</li>
       </ul>
@@ -438,26 +468,41 @@ button{cursor:pointer}
 <script>
 "use strict";
 const BANK = __DATA__;
-const LS_SEEN = "shiciMatch.seen.v1";
+const HS_BANK = __HS_DATA__;
+const ALL_BANK = BANK.concat(HS_BANK);
+const LS_SEEN_NORMAL = "shiciMatch.seen.v1";
+const LS_SEEN_HARD = "shiciMatch.seenHard.v1";
 const LS_WRONG = "shiciMatch.wrongBook.v1";
 const LS_PREF = "shiciMatch.pref.v1";
+const HARD_TIME_LIMIT = 30;
 
 const $ = (id) => document.getElementById(id);
 
-// 扁平化题库，附加唯一配对 key 与词内序号
-const PAIRS = [];
+// 扁平化题库：key 用 实词字|词内序号（两库实词不重叠，原 150 词 key 保持不变以兼容旧错题本）
 const WORD_MAP = new Map();
-BANK.forEach((b) => {
-  WORD_MAP.set(b.w, b);
-  b.items.forEach((it, idx) => {
-    PAIRS.push({ key: b.w + "|" + idx, w: b.w, g: b.g, e: it.e, s: it.s, m: it.m, note: b.note || [] });
+function buildPairsFrom(bank) {
+  const list = [];
+  bank.forEach((b) => {
+    if (!WORD_MAP.has(b.w)) WORD_MAP.set(b.w, b);
+    b.items.forEach((it, idx) => {
+      list.push({ key: b.w + "|" + idx, w: b.w, g: b.g, e: it.e, s: it.s, m: it.m, note: b.note || [] });
+    });
   });
-});
-const PAIR_MAP = new Map(PAIRS.map((p) => [p.key, p]));
+  return list;
+}
+const PAIRS_NORMAL = buildPairsFrom(BANK);
+const PAIRS_HARD = buildPairsFrom(ALL_BANK);
+const PAIR_MAP = new Map(PAIRS_HARD.map((p) => [p.key, p]));
+let PAIRS = PAIRS_NORMAL;
+
+function activeBank() { return G.difficulty === "hard" ? ALL_BANK : BANK; }
+function seenStorageKey() { return G.difficulty === "hard" ? LS_SEEN_HARD : LS_SEEN_NORMAL; }
 
 const GROUP_NAMES = ["A—D", "F—H", "J—M", "Q—T", "W—X", "Y—Z"];
 
 const G = {
+  difficulty: "normal",    // normal | hard
+  normalTimeLimit: 45,     // 标准版保存的每关限时（困难版固定 30 秒不覆盖它）
   mode: "random",          // random | group | wrong
   group: null,
   lastModeCfg: { mode: "random", group: null },
@@ -505,21 +550,61 @@ function saveJSON(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
 }
 
+function applyDifficultyUI() {
+  const isHard = G.difficulty === "hard";
+  PAIRS = isHard ? PAIRS_HARD : PAIRS_NORMAL;
+  G.seenSet = new Set(loadJSON(seenStorageKey(), []));
+
+  $("btn-diff-normal").classList.toggle("active", !isHard);
+  $("btn-diff-normal").setAttribute("aria-pressed", String(!isHard));
+  $("btn-diff-hard").classList.toggle("active", isHard);
+  $("btn-diff-hard").setAttribute("aria-pressed", String(isHard));
+
+  $("brand-sub").textContent = isHard
+    ? "困难版：中考 150 + 高中 50 = 200 实词 · 每关倒计时固定 30 秒"
+    : "中考课内 150 个实词 · 例句与义项配对闯关";
+  $("stat-words-label").textContent = isHard ? "中考 + 高中实词" : "中考课内实词";
+  $("random-mode-desc").textContent = isHard
+    ? "困难版题库为中考 150 词 + 高中 50 词，每关限时 30 秒。优先抽本机没练过的高中与中考配对。"
+    : "左栏义项卡 + 右栏例句卡，每关随机抽题、倒计时配对消除。优先抽本机没练过的题，多玩几局刷遍全部 150 个实词。";
+  $("group-mode-desc").textContent = isHard
+    ? "按拼音分组突破中考实词，或点最下方「高中实词」按钮专项突破新增的 50 个高中实词。"
+    : "想集中突破某一段字母的实词？选一组进入，每局 10 关，优先抽该组没练过的配对。";
+
+  const timeSel = $("opt-time-limit");
+  timeSel.disabled = isHard;
+  timeSel.value = String(isHard ? HARD_TIME_LIMIT : G.normalTimeLimit);
+  $("time-limit-hint").style.display = isHard ? "inline" : "none";
+}
+
+function setDifficulty(diff) {
+  if (diff !== "normal" && diff !== "hard") return;
+  stopTimer();
+  G.difficulty = diff;
+  applyDifficultyUI();
+  savePrefs();
+  refreshHomeStats();
+}
+
 function loadPrefs() {
-  G.seenSet = new Set(loadJSON(LS_SEEN, []));
   G.wrongBook = loadJSON(LS_WRONG, {}) || {};
   const pref = loadJSON(LS_PREF, {});
   if (typeof pref.musicOn === "boolean") G.musicOn = pref.musicOn;
   if (typeof pref.sfxOn === "boolean") G.sfxOn = pref.sfxOn;
   if (pref.pairsPerLevel) $("opt-pair-count").value = String(pref.pairsPerLevel);
-  if (typeof pref.timeLimit === "number") $("opt-time-limit").value = String(pref.timeLimit);
+  if (typeof pref.timeLimit === "number" && pref.timeLimit !== HARD_TIME_LIMIT) {
+    G.normalTimeLimit = pref.timeLimit;
+  }
+  if (pref.difficulty === "hard") G.difficulty = "hard";
+  applyDifficultyUI();
 }
 
 function savePrefs() {
   saveJSON(LS_PREF, {
     musicOn: G.musicOn, sfxOn: G.sfxOn,
     pairsPerLevel: Number($("opt-pair-count").value) || 5,
-    timeLimit: Number($("opt-time-limit").value),
+    timeLimit: G.normalTimeLimit,
+    difficulty: G.difficulty,
   });
 }
 
@@ -637,7 +722,8 @@ function updateSoundButtons() {
 
 /* ================= 首页与模式 ================= */
 function refreshHomeStats() {
-  $("stat-words").textContent = String(BANK.length);
+  const bank = activeBank();
+  $("stat-words").textContent = String(bank.length);
   $("stat-pairs").textContent = String(PAIRS.length);
   $("stat-seen").textContent = String(G.seenSet.size);
   const wrongCount = Object.keys(G.wrongBook).length;
@@ -648,14 +734,16 @@ function refreshHomeStats() {
 
   const wrap = $("group-buttons");
   wrap.textContent = "";
-  GROUP_NAMES.forEach((g) => {
-    const words = BANK.filter((b) => b.g === g);
+  const groupDefs = GROUP_NAMES.map((g) => ({ g, label: g, isHs: false }));
+  if (G.difficulty === "hard") groupDefs.push({ g: "高中", label: "高中实词", isHs: true });
+  groupDefs.forEach(({ g, label, isHs }) => {
+    const words = bank.filter((b) => b.g === g);
     const pairN = words.reduce((sum, b) => sum + b.items.length, 0);
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "group-btn";
+    btn.className = "group-btn" + (isHs ? " hs-group" : "");
     btn.dataset.group = g;
-    btn.innerHTML = "<b>" + g + "</b><span>" + words.length + " 字 · " + pairN + " 对</span>";
+    btn.innerHTML = "<b>" + label + "</b><span>" + words.length + " 字 · " + pairN + " 对</span>";
     btn.addEventListener("click", () => { AudioBox.ensure(); startGame("group", g); });
     wrap.appendChild(btn);
   });
@@ -712,7 +800,7 @@ function buildLevelPairs() {
     picked = picked.concat(extra);
   }
   picked.forEach((p) => { G.usedInRun.add(p.key); G.seenSet.add(p.key); });
-  saveJSON(LS_SEEN, Array.from(G.seenSet));
+  saveJSON(seenStorageKey(), Array.from(G.seenSet));
   return picked;
 }
 
@@ -722,7 +810,7 @@ function startGame(mode, group, customQueue) {
   G.group = group || null;
   G.lastModeCfg = { mode: G.mode, group: G.group };
   G.pairsPerLevel = Number($("opt-pair-count").value) || 5;
-  G.timeLimit = Number($("opt-time-limit").value);
+  G.timeLimit = G.difficulty === "hard" ? HARD_TIME_LIMIT : Number($("opt-time-limit").value);
   savePrefs();
 
   G.level = 1;
@@ -801,7 +889,8 @@ function loadLevel() {
   G.pairs = buildLevelPairs();
   G.totalLevels = Math.max(G.totalLevels, G.level);
 
-  $("level-label").innerHTML = (G.mode === "wrong" ? "错题关 " : "关卡 ") + "<b>" + G.level + "/" + G.totalLevels + "</b>";
+  const diffTag = G.difficulty === "hard" ? "<span style='color:#ffb4a8;font-size:12px'>困难 </span>" : "";
+  $("level-label").innerHTML = diffTag + (G.mode === "wrong" ? "错题关 " : "关卡 ") + "<b>" + G.level + "/" + G.totalLevels + "</b>";
   updateHud();
 
   const mList = $("meaning-list"), sList = $("sentence-list");
@@ -1291,8 +1380,13 @@ $("btn-sfx").addEventListener("click", () => {
   updateSoundButtons(); savePrefs();
   if (G.sfxOn) AudioBox.sfxSelect();
 });
+$("btn-diff-normal").addEventListener("click", () => { AudioBox.ensure(); setDifficulty("normal"); });
+$("btn-diff-hard").addEventListener("click", () => { AudioBox.ensure(); setDifficulty("hard"); });
 $("opt-pair-count").addEventListener("change", savePrefs);
-$("opt-time-limit").addEventListener("change", savePrefs);
+$("opt-time-limit").addEventListener("change", () => {
+  if (G.difficulty !== "hard") G.normalTimeLimit = Number($("opt-time-limit").value);
+  savePrefs();
+});
 
 $("btn-start-random").addEventListener("click", () => startGame("random", null));
 $("btn-start-wrong").addEventListener("click", () => startGame("wrong", null));

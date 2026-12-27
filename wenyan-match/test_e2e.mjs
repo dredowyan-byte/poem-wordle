@@ -239,6 +239,75 @@ try {
   await ev(`document.getElementById('btn-resume').click()`);
   assert(await ev("G.paused === false"), "恢复游戏正常");
 
+  // ===== 困难版（高中 +50 词、固定 30 秒）=====
+  await ev(`quitToHome()`);
+  await ev(`(() => {
+    const sel = document.getElementById('opt-time-limit');
+    sel.value = '60';
+    sel.dispatchEvent(new Event('change'));
+  })()`);
+  assert(await ev("G.normalTimeLimit === 60"), "标准版自定义限时 60 秒已记录");
+
+  await ev(`document.getElementById('btn-diff-hard').click()`);
+  const hardHome = await ev(`({
+    diff: G.difficulty,
+    words: activeBank().length,
+    pairs: PAIRS.length,
+    hsWords: HS_BANK.length,
+    statWords: document.getElementById('stat-words').textContent,
+    statPairs: document.getElementById('stat-pairs').textContent,
+    selDisabled: document.getElementById('opt-time-limit').disabled,
+    selVal: document.getElementById('opt-time-limit').value,
+    hintShown: document.getElementById('time-limit-hint').style.display !== 'none',
+    groupBtns: document.querySelectorAll('.group-btn').length,
+    hasHsGroup: !!document.querySelector('.group-btn[data-group="高中"]'),
+    overlap: BANK.some(b => HS_BANK.some(h => h.w === b.w)),
+    hasBothPool: PAIRS.some(p => p.g === '高中') && PAIRS.some(p => p.g !== '高中'),
+  })`);
+  assert(hardHome.diff === "hard" && hardHome.words === 200 && hardHome.hsWords === 50 && !hardHome.overlap, "困难版题库为 200 词（150+50，零重叠）");
+  assert(hardHome.pairs === 566 && hardHome.statWords === "200" && hardHome.statPairs === "566", "困难版 566 组配对且首页统计同步");
+  assert(hardHome.selDisabled && hardHome.selVal === "30" && hardHome.hintShown, "困难版限时选择器锁定为 30 秒不可调");
+  assert(hardHome.groupBtns === 7 && hardHome.hasHsGroup && hardHome.hasBothPool, "困难版出现「高中实词」专练按钮且总池含高中与中考配对");
+  await screenshot("05-home-hard");
+
+  await ev(`document.querySelector('.group-btn[data-group="高中"]').click()`);
+  await sleep(250);
+  const hsRun = await ev(`({
+    mode: G.mode, group: G.group, timeLimit: G.timeLimit,
+    timeLeftOk: G.timeLeft > 25 && G.timeLeft <= 30,
+    timerText: Number(document.getElementById('timer-val').textContent),
+    allHs: G.pairs.every(p => p.g === '高中'),
+    savedHardSeen: (JSON.parse(localStorage.getItem('shiciMatch.seenHard.v1') || '[]')).length,
+  })`);
+  assert(hsRun.mode === "group" && hsRun.group === "高中" && hsRun.allHs, "困难版「高中实词」专练只抽高中 50 词");
+  assert(hsRun.timeLimit === 30 && hsRun.timeLeftOk && hsRun.timerText >= 28 && hsRun.timerText <= 30, `困难版每关倒计时从 30 秒启动（当前显示 ${hsRun.timerText} 秒）`);
+  assert(hsRun.savedHardSeen > 0, "困难版已练进度独立写入 shiciMatch.seenHard.v1");
+  await screenshot("06-hard-play");
+
+  // 随机 10 关困难模式同样强制 30 秒
+  await ev(`quitToHome()`);
+  await ev(`document.getElementById('btn-start-random').click()`);
+  await sleep(150);
+  assert(await ev("G.timeLimit === 30 && G.pairsPerLevel === 5"), "困难版经典 10 关同样固定每关 30 秒");
+
+  // 刷新后保持困难版设置
+  await send("Page.navigate", { url: `http://127.0.0.1:${port}/wenyan-match.html` });
+  await sleep(900);
+  assert(await ev("G.difficulty === 'hard' && G.timeLimit !== undefined && document.getElementById('opt-time-limit').disabled && document.getElementById('opt-time-limit').value === '30'"), "刷新后保持困难版与 30 秒锁定");
+
+  // 切回标准版恢复 150 词与先前设置的 60 秒
+  await ev(`document.getElementById('btn-diff-normal').click()`);
+  const backNormal = await ev(`({
+    diff: G.difficulty,
+    words: activeBank().length,
+    pairs: PAIRS.length,
+    selDisabled: document.getElementById('opt-time-limit').disabled,
+    selVal: document.getElementById('opt-time-limit').value,
+    groupBtns: document.querySelectorAll('.group-btn').length,
+  })`);
+  assert(backNormal.diff === "normal" && backNormal.words === 150 && backNormal.pairs === 403 && backNormal.groupBtns === 6, "切回标准版恢复 150 词 / 403 对与 6 个字母分组");
+  assert(!backNormal.selDisabled && backNormal.selVal === "60", "切回标准版恢复限时选择器解锁与原设置 60 秒");
+
   assert(pageErrors.length === 0, "全流程无未捕获 JS 异常（" + pageErrors.join("; ") + "）");
   console.log("\nALL E2E TESTS PASSED. Screenshots in:", outDir);
 } finally {

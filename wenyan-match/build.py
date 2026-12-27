@@ -16,50 +16,62 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from data_shici import BANK, GROUPS  # noqa: E402
+from data_hs import HS_BANK, HS_GROUP  # noqa: E402
 
 
-def check_data():
+def _check_bank(bank, label, allow_groups):
     errs = []
-    if len(BANK) != 150:
-        errs.append(f"实词数应为 150，实为 {len(BANK)}")
     words = set()
-    pair_keys = set()
     total_pairs = 0
-    for b in BANK:
+    for b in bank:
         if set(b.keys()) < {"w", "g", "note", "items"}:
-            errs.append(f"词条缺字段：{b.get('w')}")
+            errs.append(f"[{label}] 词条缺字段：{b.get('w')}")
             continue
         w = b["w"]
         if len(w) != 1:
-            errs.append(f"实词非单字：{w}")
+            errs.append(f"[{label}] 实词非单字：{w}")
         if w in words:
-            errs.append(f"实词重复：{w}")
+            errs.append(f"[{label}] 实词重复：{w}")
         words.add(w)
-        if b["g"] not in GROUPS:
-            errs.append(f"{w} 分组非法：{b['g']}")
+        if b["g"] not in allow_groups:
+            errs.append(f"[{label}] {w} 分组非法：{b['g']}")
         if not b["items"]:
-            errs.append(f"{w} 无例句")
+            errs.append(f"[{label}] {w} 无例句")
         seen = set()
         for it in b["items"]:
             if set(it.keys()) != {"e", "s", "m"}:
-                errs.append(f"{w} 三元组字段错误：{it}")
+                errs.append(f"[{label}] {w} 三元组字段错误：{it}")
                 continue
             e, s, m = it["e"], it["s"], it["m"]
             if not e or not s or not m:
-                errs.append(f"{w} 有空字段：{it}")
+                errs.append(f"[{label}] {w} 有空字段：{it}")
             if w not in e:
-                errs.append(f"例句不含实词「{w}」：{e}")
+                errs.append(f"[{label}] 例句不含实词「{w}」：{e}")
             if not s.startswith("《"):
-                errs.append(f"{w} 出处非书名号：{s}")
+                errs.append(f"[{label}] {w} 出处非书名号：{s}")
             key = (w, e, m)
             if key in seen:
-                errs.append(f"{w} 重复配对：{e} / {m}")
+                errs.append(f"[{label}] {w} 重复配对：{e} / {m}")
             seen.add(key)
             total_pairs += 1
-            pair_keys.add(f"{w}|{len(seen)}")
-    if total_pairs < 380:
-        errs.append(f"配对总数过少：{total_pairs}")
-    return errs, total_pairs
+    return errs, total_pairs, words
+
+
+def check_data():
+    errs1, p1, w1 = _check_bank(BANK, "中考", GROUPS)
+    errs2, p2, w2 = _check_bank(HS_BANK, "高中", [HS_GROUP])
+    errs = errs1 + errs2
+    if len(BANK) != 150:
+        errs.append(f"中考实词数应为 150，实为 {len(BANK)}")
+    if len(HS_BANK) != 50:
+        errs.append(f"高中实词数应为 50，实为 {len(HS_BANK)}")
+    overlap = w1 & w2
+    if overlap:
+        errs.append(f"高中扩展词与中考词重叠：{sorted(overlap)}")
+    total_pairs = p1 + p2
+    if total_pairs < 550:
+        errs.append(f"困难版配对总数过少：{total_pairs}")
+    return errs, p1, p2
 
 
 def check_dom_and_js(html):
@@ -96,13 +108,15 @@ def check_dom_and_js(html):
 
 
 def main():
-    errs, total_pairs = check_data()
+    errs, p1, p2 = check_data()
     tpl_path = os.path.join(HERE, "template.html")
     tpl = io.open(tpl_path, encoding="utf-8").read()
     data_json = json.dumps(BANK, ensure_ascii=False, separators=(",", ":"))
-    html = tpl.replace("__DATA__", data_json)
-    if "__DATA__" in html:
-        errs.append("模板占位符 __DATA__ 未完全替换")
+    hs_json = json.dumps(HS_BANK, ensure_ascii=False, separators=(",", ":"))
+    html = tpl.replace("__DATA__", data_json).replace("__HS_DATA__", hs_json)
+    for token in ("__DATA__", "__HS_DATA__"):
+        if token in html:
+            errs.append(f"模板占位符 {token} 未完全替换")
     errs.extend(check_dom_and_js(html))
 
     if errs:
@@ -114,7 +128,7 @@ def main():
     out = os.path.join(HERE, "..", "wenyan-match.html")
     with io.open(out, "w", encoding="utf-8") as f:
         f.write(html)
-    print(f"OK  {len(BANK)} 实词 / {total_pairs} 组配对 → {os.path.normpath(out)}")
+    print(f"OK  标准版 {len(BANK)} 实词 / {p1} 对；困难版 {len(BANK) + len(HS_BANK)} 实词 / {p1 + p2} 对 → {os.path.normpath(out)}")
     print(f"    体积 {len(html.encode('utf-8')) / 1024:.1f} KB（JS 语法、DOM 引用、题库校验全部通过）")
 
 
